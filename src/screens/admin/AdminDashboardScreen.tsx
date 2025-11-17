@@ -32,9 +32,12 @@ export default function AdminDashboardScreen() {
 
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchDashboardData = async () => {
     try {
+      setError(null);
+
       // Fetch all users
       const usersResponse = await userService.getAll();
       const users = usersResponse.data || usersResponse || [];
@@ -49,7 +52,7 @@ export default function AdminDashboardScreen() {
         const enrollmentsResponse = await enrollmentService.getAll();
         enrollments = enrollmentsResponse.data || enrollmentsResponse || [];
       } catch (error) {
-        console.log("Enrollments not available:", error);
+        // Enrollments optional, skip if not available
       }
 
       // Calculate stats
@@ -71,8 +74,8 @@ export default function AdminDashboardScreen() {
       });
 
       setLoading(false);
-    } catch (error) {
-      console.error("Error fetching dashboard data:", error);
+    } catch (error: any) {
+      setError(error?.message || "Cannot connect to backend server");
       setLoading(false);
     }
   };
@@ -100,6 +103,81 @@ export default function AdminDashboardScreen() {
       <View className="flex-1 items-center justify-center bg-gray-50">
         <Ionicons name="sync" size={48} color="#7C3AED" />
         <Text className="text-gray-600 mt-4">Loading dashboard...</Text>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View className="flex-1 bg-gray-50" style={{ paddingTop: insets.top }}>
+        <View className="bg-purple-600 px-6 py-6">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-white text-3xl font-bold">Admin Dashboard</Text>
+            <Pressable onPress={logout}>
+              <View className="bg-white/20 p-3 rounded-full">
+                <Ionicons name="log-out-outline" size={24} color="white" />
+              </View>
+            </Pressable>
+          </View>
+        </View>
+
+        <View className="flex-1 items-center justify-center px-6">
+          <View className="bg-red-50 p-6 rounded-2xl border-2 border-red-200 w-full">
+            <View className="items-center">
+              <Ionicons name="alert-circle" size={64} color="#DC2626" />
+              <Text className="text-red-900 text-xl font-bold mt-4 text-center">
+                Backend Server Not Connected
+              </Text>
+              <Text className="text-red-700 text-center mt-3 leading-6">
+                Cannot connect to your backend server at 192.168.1.205:3000
+              </Text>
+            </View>
+
+            <View className="mt-6 bg-white p-4 rounded-xl">
+              <Text className="text-gray-900 font-bold mb-3">Quick Checklist:</Text>
+              <View className="space-y-2">
+                <View className="flex-row items-start">
+                  <Text className="text-purple-600 mr-2">•</Text>
+                  <Text className="text-gray-700 flex-1">
+                    Is your backend server running on your Windows laptop?
+                  </Text>
+                </View>
+                <View className="flex-row items-start">
+                  <Text className="text-purple-600 mr-2">•</Text>
+                  <Text className="text-gray-700 flex-1">
+                    Open PowerShell and run: node server.js
+                  </Text>
+                </View>
+                <View className="flex-row items-start">
+                  <Text className="text-purple-600 mr-2">•</Text>
+                  <Text className="text-gray-700 flex-1">
+                    Are your phone and laptop on the same WiFi network?
+                  </Text>
+                </View>
+                <View className="flex-row items-start">
+                  <Text className="text-purple-600 mr-2">•</Text>
+                  <Text className="text-gray-700 flex-1">
+                    Is Windows Firewall allowing port 3000?
+                  </Text>
+                </View>
+              </View>
+            </View>
+
+            <Pressable
+              onPress={() => {
+                setLoading(true);
+                setError(null);
+                fetchDashboardData();
+              }}
+              className="mt-6"
+            >
+              <View className="bg-purple-600 py-4 px-6 rounded-xl flex-row items-center justify-center">
+                <Ionicons name="refresh" size={20} color="white" />
+                <Text className="text-white font-bold ml-2">Try Again</Text>
+              </View>
+            </Pressable>
+          </View>
+        </View>
       </View>
     );
   }

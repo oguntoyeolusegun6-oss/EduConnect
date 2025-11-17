@@ -53,6 +53,17 @@ A complete learning management system (LMS) built with React Native and Expo tha
 - **Watch Recordings**: Access all past session recordings
 - **My Courses**: Track all enrolled courses in one place
 
+### 🔐 Admin Dashboard (Application Owner)
+- **Full System Visibility**: Monitor entire platform activity
+- **User Management**: View all teachers, students, and admin accounts
+- **Course Analytics**: Track all courses across all teachers
+- **Enrollment Tracking**: Monitor student enrollments platform-wide
+- **Dedicated Login**: Secure admin access with email/password authentication
+- **Real-time Statistics**: Overview cards with total users, teachers, students, courses
+- **Recent Activity**: View recent user registrations and course creations
+- **Database Integration**: Connected to MySQL database for persistent data storage
+- **Pull to Refresh**: Live data updates from backend server
+
 ## How It Works
 
 ### For Teachers:
@@ -70,6 +81,52 @@ A complete learning management system (LMS) built with React Native and Expo tha
 4. Browse, enroll, and learn from your teacher's content
 5. Download and access all course materials
 
+### For Admin:
+1. Open app and tap "Admin Access" button on onboarding screen
+2. Login with admin credentials: `admin@educonnect.com` / `Liberty2025!`
+3. View platform-wide statistics and analytics
+4. Monitor all teachers, students, and courses
+5. Pull down to refresh data from MySQL database
+
+## Database & Backend
+
+### Backend Server (Node.js + Express)
+- REST API for all data operations
+- MySQL database connection
+- CRUD controllers for users, courses, enrollments, materials, meetings, library files
+- Runs on port 3000 (Windows laptop IP: 192.168.1.205)
+
+### MySQL Database (`educonnect_db`)
+- **users** table: Teachers, students, admin accounts
+- **courses** table: All courses with teacher assignments
+- **enrollments** table: Student-course relationships
+- **materials** table: Course learning materials
+- **meetings** table: Live session links
+- **library_files** table: Uploaded files and documents
+
+### Backend Setup
+See `WINDOWS-SETUP.md` for detailed Windows configuration instructions.
+
+```bash
+# Navigate to backend folder
+cd backend
+
+# Install dependencies
+npm install
+
+# Start backend server
+node server.js
+```
+
+Server should run on: `http://192.168.1.205:3000`
+
+### Database Connection
+- Host: localhost (Windows laptop)
+- Port: 3306
+- Database: educonnect_db
+- User: root
+- Password: Liberty2025!
+
 ## Tech Stack
 
 - **Frontend**: React Native 0.76.7
@@ -79,31 +136,60 @@ A complete learning management system (LMS) built with React Native and Expo tha
 - **Styling**: NativeWind (TailwindCSS for React Native)
 - **Icons**: Expo Vector Icons (Ionicons)
 - **TypeScript**: Fully typed codebase
+- **Backend**: Node.js + Express REST API
+- **Database**: MySQL 8.0
+- **API Client**: Axios with interceptors
+- **Platform**: iOS-optimized, Windows backend server
 
 ## Project Structure
 
 ```
 src/
 ├── screens/
-│   ├── OnboardingScreen.tsx           # Role selection (Teacher/Student)
+│   ├── OnboardingScreen.tsx           # Role selection (Teacher/Student/Admin)
 │   ├── teacher/
 │   │   ├── TeacherCoursesScreen.tsx   # Teacher dashboard
 │   │   ├── CreateCourseScreen.tsx     # Course creation form
 │   │   ├── CourseDetailScreen.tsx     # Course overview
 │   │   ├── ManageMaterialsScreen.tsx  # Materials management
 │   │   └── ManageMeetingsScreen.tsx   # Meeting links management
-│   └── student/
-│       ├── BrowseCoursesScreen.tsx    # Course discovery
-│       ├── StudentCoursesScreen.tsx   # Enrolled courses
-│       ├── StudentCourseDetailScreen.tsx # Course content access
-│       └── EnrollmentScreen.tsx       # Payment & enrollment
+│   ├── student/
+│   │   ├── BrowseCoursesScreen.tsx    # Course discovery
+│   │   ├── StudentCoursesScreen.tsx   # Enrolled courses
+│   │   ├── StudentCourseDetailScreen.tsx # Course content access
+│   │   └── EnrollmentScreen.tsx       # Payment & enrollment
+│   └── admin/
+│       ├── AdminLoginScreen.tsx       # Admin authentication
+│       └── AdminDashboardScreen.tsx   # Platform analytics & monitoring
 ├── navigation/
-│   └── RootNavigator.tsx              # Navigation setup
+│   └── RootNavigator.tsx              # Navigation setup with role routing
 ├── state/
 │   └── appStore.ts                    # Zustand store
-└── types/
-    └── index.ts                       # TypeScript types
+├── types/
+│   └── index.ts                       # TypeScript types
+├── config/
+│   └── api.ts                         # Axios configuration & backend URL
+└── services/
+    └── database-service.ts            # API service layer
 
+backend/
+├── server.js                          # Express server
+├── config/
+│   └── database.js                    # MySQL connection pool
+├── controllers/                       # Request handlers
+│   ├── userController.js
+│   ├── courseController.js
+│   ├── enrollmentController.js
+│   ├── materialController.js
+│   ├── meetingController.js
+│   └── libraryController.js
+└── routes/                            # API endpoints
+    ├── users.js
+    ├── courses.js
+    ├── enrollments.js
+    ├── materials.js
+    ├── meetings.js
+    └── library.js
 ```
 
 ## User Roles
@@ -113,6 +199,9 @@ Teachers can create courses, upload materials, manage live sessions, and control
 
 ### Student Role
 Students can browse courses, enroll with payment, access materials, join live meetings, and watch recordings.
+
+### Admin Role
+Application owners can monitor all platform activity, view all users and courses, and track system-wide analytics. Access via dedicated admin login screen.
 
 ## State Management
 
