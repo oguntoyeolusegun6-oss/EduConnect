@@ -25,8 +25,11 @@ export default function OnboardingScreen() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [teacherCode, setTeacherCode] = useState("");
+  const [courseCode, setCourseCode] = useState("");
+  const [registrationMode, setRegistrationMode] = useState<"teacher" | "course">("teacher");
   const setUser = useAppStore((s) => s.setUser);
   const findTeacherByCode = useAppStore((s) => s.findTeacherByCode);
+  const findCourseByCode = useAppStore((s) => s.findCourseByCode);
   const courses = useAppStore((s) => s.courses);
   const addEnrollment = useAppStore((s) => s.addEnrollment);
   const enrollInCourse = useAppStore((s) => s.enrollInCourse);
@@ -46,53 +49,108 @@ export default function OnboardingScreen() {
     }
 
     if (selectedRole === "student") {
-      if (!teacherCode) {
-        Alert.alert("Teacher Code Required", "Please enter your teacher's invite code");
-        return;
-      }
-
-      const teacher = findTeacherByCode(teacherCode.toUpperCase());
-      if (!teacher) {
-        Alert.alert("Invalid Code", "Teacher code not found. Please check with your teacher.");
-        return;
-      }
-
-      // Create student linked to teacher
-      const newStudent = {
-        id: `user_${Date.now()}`,
-        name,
-        email,
-        role: "student" as const,
-        assignedTeacherId: teacher.id,
-      };
-
-      setUser(newStudent);
-
-      // If courseId was provided in the link, auto-enroll in that course
-      if (route.params?.courseId) {
-        const targetCourse = courses.find((c) => c.id === route.params?.courseId);
-        if (targetCourse && targetCourse.teacherId === teacher.id) {
-          // Create enrollment
-          const newEnrollment: Enrollment = {
-            id: `enrollment_${Date.now()}`,
-            studentId: newStudent.id,
-            courseId: targetCourse.id,
-            enrolledAt: Date.now(),
-            paymentStatus: "paid", // Auto-enrolling from link
-          };
-
-          addEnrollment(newEnrollment);
-          enrollInCourse(targetCourse.id, newStudent.id);
-
-          // Show success message
-          setTimeout(() => {
-            Alert.alert(
-              "Success!",
-              `You have been enrolled in ${targetCourse.title}`,
-              [{ text: "OK" }]
-            );
-          }, 500);
+      // Check which registration mode is being used
+      if (registrationMode === "teacher") {
+        // Register with teacher code
+        if (!teacherCode) {
+          Alert.alert("Teacher Code Required", "Please enter your teacher's invite code");
+          return;
         }
+
+        const teacher = findTeacherByCode(teacherCode.toUpperCase());
+        if (!teacher) {
+          Alert.alert("Invalid Code", "Teacher code not found. Please check with your teacher.");
+          return;
+        }
+
+        // Create student linked to teacher
+        const newStudent = {
+          id: `user_${Date.now()}`,
+          name,
+          email,
+          role: "student" as const,
+          assignedTeacherId: teacher.id,
+        };
+
+        setUser(newStudent);
+
+        // If courseId was provided in the link, auto-enroll in that course
+        if (route.params?.courseId) {
+          const targetCourse = courses.find((c) => c.id === route.params?.courseId);
+          if (targetCourse && targetCourse.teacherId === teacher.id) {
+            // Create enrollment
+            const newEnrollment: Enrollment = {
+              id: `enrollment_${Date.now()}`,
+              studentId: newStudent.id,
+              courseId: targetCourse.id,
+              enrolledAt: Date.now(),
+              paymentStatus: "paid", // Auto-enrolling from link
+            };
+
+            addEnrollment(newEnrollment);
+            enrollInCourse(targetCourse.id, newStudent.id);
+
+            // Show success message
+            setTimeout(() => {
+              Alert.alert(
+                "Success!",
+                `You have been enrolled in ${targetCourse.title}`,
+                [{ text: "OK" }]
+              );
+            }, 500);
+          }
+        }
+      } else {
+        // Register with course code
+        if (!courseCode) {
+          Alert.alert("Course Code Required", "Please enter the course code");
+          return;
+        }
+
+        const targetCourse = findCourseByCode(courseCode.toUpperCase());
+        if (!targetCourse) {
+          Alert.alert("Invalid Code", "Course code not found. Please check with your teacher.");
+          return;
+        }
+
+        // Find the teacher for this course
+        const teacher = courses.find((c) => c.id === targetCourse.id);
+        if (!teacher) {
+          Alert.alert("Error", "Could not find teacher for this course.");
+          return;
+        }
+
+        // Create student linked to the course's teacher
+        const newStudent = {
+          id: `user_${Date.now()}`,
+          name,
+          email,
+          role: "student" as const,
+          assignedTeacherId: targetCourse.teacherId,
+        };
+
+        setUser(newStudent);
+
+        // Auto-enroll in the specific course
+        const newEnrollment: Enrollment = {
+          id: `enrollment_${Date.now()}`,
+          studentId: newStudent.id,
+          courseId: targetCourse.id,
+          enrolledAt: Date.now(),
+          paymentStatus: "paid", // Auto-enrolling from course code
+        };
+
+        addEnrollment(newEnrollment);
+        enrollInCourse(targetCourse.id, newStudent.id);
+
+        // Show success message
+        setTimeout(() => {
+          Alert.alert(
+            "Success!",
+            `You have been registered and enrolled in ${targetCourse.title}`,
+            [{ text: "OK" }]
+          );
+        }, 500);
       }
     } else {
       // Create teacher with unique code
@@ -212,17 +270,87 @@ export default function OnboardingScreen() {
 
                 {/* Teacher Code Input for Students */}
                 {selectedRole === "student" && (
-                  <View className="bg-white/20 rounded-xl p-4">
-                    <TextInput
-                      placeholder="Teacher Invite Code"
-                      placeholderTextColor="rgba(255,255,255,0.6)"
-                      value={teacherCode}
-                      onChangeText={setTeacherCode}
-                      autoCapitalize="characters"
-                      maxLength={6}
-                      className="text-white text-base"
-                    />
-                  </View>
+                  <>
+                    {/* Registration Mode Toggle */}
+                    <View className="mb-3">
+                      <Text className="text-white text-sm font-semibold mb-2">
+                        Register with:
+                      </Text>
+                      <View className="flex-row gap-2">
+                        <Pressable
+                          onPress={() => setRegistrationMode("teacher")}
+                          className="flex-1"
+                        >
+                          <View
+                            className={`p-3 rounded-xl ${
+                              registrationMode === "teacher"
+                                ? "bg-white"
+                                : "bg-white/20"
+                            }`}
+                          >
+                            <Text
+                              className={`text-center font-semibold ${
+                                registrationMode === "teacher"
+                                  ? "text-purple-600"
+                                  : "text-white"
+                              }`}
+                            >
+                              Teacher Code
+                            </Text>
+                          </View>
+                        </Pressable>
+                        <Pressable
+                          onPress={() => setRegistrationMode("course")}
+                          className="flex-1"
+                        >
+                          <View
+                            className={`p-3 rounded-xl ${
+                              registrationMode === "course"
+                                ? "bg-white"
+                                : "bg-white/20"
+                            }`}
+                          >
+                            <Text
+                              className={`text-center font-semibold ${
+                                registrationMode === "course"
+                                  ? "text-purple-600"
+                                  : "text-white"
+                              }`}
+                            >
+                              Course Code
+                            </Text>
+                          </View>
+                        </Pressable>
+                      </View>
+                    </View>
+
+                    {/* Input based on registration mode */}
+                    {registrationMode === "teacher" ? (
+                      <View className="bg-white/20 rounded-xl p-4">
+                        <TextInput
+                          placeholder="Teacher Invite Code"
+                          placeholderTextColor="rgba(255,255,255,0.6)"
+                          value={teacherCode}
+                          onChangeText={setTeacherCode}
+                          autoCapitalize="characters"
+                          maxLength={6}
+                          className="text-white text-base"
+                        />
+                      </View>
+                    ) : (
+                      <View className="bg-white/20 rounded-xl p-4">
+                        <TextInput
+                          placeholder="Course Registration Code"
+                          placeholderTextColor="rgba(255,255,255,0.6)"
+                          value={courseCode}
+                          onChangeText={setCourseCode}
+                          autoCapitalize="characters"
+                          maxLength={6}
+                          className="text-white text-base"
+                        />
+                      </View>
+                    )}
+                  </>
                 )}
               </View>
             )}
@@ -230,19 +358,36 @@ export default function OnboardingScreen() {
             {/* Continue Button */}
             <Pressable
               onPress={handleContinue}
-              disabled={!selectedRole || !name || !email || (selectedRole === "student" && !teacherCode)}
+              disabled={
+                !selectedRole ||
+                !name ||
+                !email ||
+                (selectedRole === "student" &&
+                  ((registrationMode === "teacher" && !teacherCode) ||
+                    (registrationMode === "course" && !courseCode)))
+              }
               className="mt-auto"
             >
               <View
                 className={`p-5 rounded-2xl ${
-                  selectedRole && name && email && (selectedRole === "teacher" || teacherCode)
+                  selectedRole &&
+                  name &&
+                  email &&
+                  (selectedRole === "teacher" ||
+                    (registrationMode === "teacher" && teacherCode) ||
+                    (registrationMode === "course" && courseCode))
                     ? "bg-white"
                     : "bg-white/30"
                 }`}
               >
                 <Text
                   className={`text-center text-lg font-bold ${
-                    selectedRole && name && email && (selectedRole === "teacher" || teacherCode)
+                    selectedRole &&
+                    name &&
+                    email &&
+                    (selectedRole === "teacher" ||
+                      (registrationMode === "teacher" && teacherCode) ||
+                      (registrationMode === "course" && courseCode))
                       ? "text-purple-600"
                       : "text-white/50"
                   }`}

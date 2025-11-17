@@ -17,6 +17,11 @@ import { Course } from "../../types";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
+// Generate a unique 6-character course code
+const generateCourseCode = () => {
+  return Math.random().toString(36).substring(2, 8).toUpperCase();
+};
+
 export default function CreateCourseScreen() {
   const navigation = useNavigation<NavigationProp>();
   const user = useAppStore((s) => s.user);
@@ -45,6 +50,7 @@ export default function CreateCourseScreen() {
       duration,
       createdAt: Date.now(),
       enrolledStudents: [],
+      courseCode: generateCourseCode(),
     };
 
     addCourse(newCourse);

@@ -20,6 +20,7 @@ export interface Course {
   thumbnail?: string;
   createdAt: number;
   enrolledStudents: string[]; // student IDs
+  courseCode?: string; // Unique 6-character registration code for each course
 }
 
 export interface CourseMaterial {

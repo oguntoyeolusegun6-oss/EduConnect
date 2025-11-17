@@ -157,8 +157,28 @@ export default function TeacherCoursesScreen() {
                   </View>
                 </Pressable>
 
-                {/* Course Registration Link */}
+                {/* Course Registration Code */}
                 <View className="mt-4 pt-4 border-t border-gray-100">
+                  <View className="flex-row items-center justify-between mb-3">
+                    <View className="flex-row items-center">
+                      <Ionicons name="key" size={16} color="#7C3AED" />
+                      <Text className="text-purple-600 font-semibold text-sm ml-1">
+                        Course Code
+                      </Text>
+                    </View>
+                    <View className="bg-purple-100 px-3 py-1.5 rounded-lg">
+                      <Text className="text-purple-700 font-bold text-base tracking-widest">
+                        {course.courseCode || "N/A"}
+                      </Text>
+                    </View>
+                  </View>
+                  <Text className="text-gray-500 text-xs mb-3">
+                    Students can use this code to register directly for this course
+                  </Text>
+                </View>
+
+                {/* Course Registration Link */}
+                <View className="mt-2 pt-4 border-t border-gray-100">
                   <View className="flex-row items-center justify-between mb-2">
                     <View className="flex-row items-center">
                       <Ionicons name="link" size={16} color="#10B981" />

@@ -19,6 +19,7 @@ interface AppState {
   setUserRole: (role: UserRole) => void;
   logout: () => void;
   findTeacherByCode: (code: string) => User | undefined;
+  findCourseByCode: (code: string) => Course | undefined;
 
   // Courses
   courses: Course[];
@@ -83,6 +84,10 @@ export const useAppStore = create<AppState>()(
         return state.allUsers.find(
           (u) => u.role === "teacher" && u.teacherCode === code
         );
+      },
+      findCourseByCode: (code) => {
+        const state = get();
+        return state.courses.find((c) => c.courseCode === code);
       },
 
       // Course actions
