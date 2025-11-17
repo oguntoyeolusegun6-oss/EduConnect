@@ -1,27 +1,62 @@
 import React, { useState } from "react";
-import { View, Text, Pressable, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, Pressable, TextInput, KeyboardAvoidingView, Platform, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useAppStore } from "../state/appStore";
 import { UserRole } from "../types";
 
+// Generate a unique 6-character teacher code
+const generateTeacherCode = () => {
+  return Math.random().toString(36).substring(2, 8).toUpperCase();
+};
+
 export default function OnboardingScreen() {
   const insets = useSafeAreaInsets();
   const [selectedRole, setSelectedRole] = useState<UserRole>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [teacherCode, setTeacherCode] = useState("");
   const setUser = useAppStore((s) => s.setUser);
+  const findTeacherByCode = useAppStore((s) => s.findTeacherByCode);
 
   const handleContinue = () => {
-    if (!selectedRole || !name || !email) return;
+    if (!selectedRole || !name || !email) {
+      Alert.alert("Missing Information", "Please fill in all fields");
+      return;
+    }
 
-    setUser({
-      id: `user_${Date.now()}`,
-      name,
-      email,
-      role: selectedRole,
-    });
+    if (selectedRole === "student") {
+      if (!teacherCode) {
+        Alert.alert("Teacher Code Required", "Please enter your teacher's invite code");
+        return;
+      }
+
+      const teacher = findTeacherByCode(teacherCode.toUpperCase());
+      if (!teacher) {
+        Alert.alert("Invalid Code", "Teacher code not found. Please check with your teacher.");
+        return;
+      }
+
+      // Create student linked to teacher
+      setUser({
+        id: `user_${Date.now()}`,
+        name,
+        email,
+        role: "student",
+        assignedTeacherId: teacher.id,
+      });
+    } else {
+      // Create teacher with unique code
+      const newTeacherCode = generateTeacherCode();
+      setUser({
+        id: `user_${Date.now()}`,
+        name,
+        email,
+        role: "teacher",
+        teacherCode: newTeacherCode,
+      });
+    }
   };
 
   return (
@@ -115,7 +150,7 @@ export default function OnboardingScreen() {
                   />
                 </View>
 
-                <View className="bg-white/20 rounded-xl p-4">
+                <View className="bg-white/20 rounded-xl p-4 mb-3">
                   <TextInput
                     placeholder="Email Address"
                     placeholderTextColor="rgba(255,255,255,0.6)"
@@ -126,17 +161,44 @@ export default function OnboardingScreen() {
                     className="text-white text-base"
                   />
                 </View>
+
+                {/* Teacher Code Input for Students */}
+                {selectedRole === "student" && (
+                  <View className="bg-white/20 rounded-xl p-4">
+                    <TextInput
+                      placeholder="Teacher Invite Code"
+                      placeholderTextColor="rgba(255,255,255,0.6)"
+                      value={teacherCode}
+                      onChangeText={setTeacherCode}
+                      autoCapitalize="characters"
+                      maxLength={6}
+                      className="text-white text-base"
+                    />
+                  </View>
+                )}
               </View>
             )}
 
             {/* Continue Button */}
             <Pressable
               onPress={handleContinue}
-              disabled={!selectedRole || !name || !email}
+              disabled={!selectedRole || !name || !email || (selectedRole === "student" && !teacherCode)}
               className="mt-auto"
             >
-              <View className={`p-5 rounded-2xl ${selectedRole && name && email ? "bg-white" : "bg-white/30"}`}>
-                <Text className={`text-center text-lg font-bold ${selectedRole && name && email ? "text-purple-600" : "text-white/50"}`}>
+              <View
+                className={`p-5 rounded-2xl ${
+                  selectedRole && name && email && (selectedRole === "teacher" || teacherCode)
+                    ? "bg-white"
+                    : "bg-white/30"
+                }`}
+              >
+                <Text
+                  className={`text-center text-lg font-bold ${
+                    selectedRole && name && email && (selectedRole === "teacher" || teacherCode)
+                      ? "text-purple-600"
+                      : "text-white/50"
+                  }`}
+                >
                   Get Started
                 </Text>
               </View>

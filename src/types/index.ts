@@ -5,6 +5,8 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
+  teacherCode?: string; // Unique code for teachers
+  assignedTeacherId?: string; // For students - which teacher they belong to
 }
 
 export interface Course {

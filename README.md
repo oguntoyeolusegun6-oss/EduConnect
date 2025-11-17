@@ -1,10 +1,19 @@
 # EduConnect - Educational Platform App
 
-A complete learning management system (LMS) built with React Native and Expo that connects teachers with students for online learning.
+A complete learning management system (LMS) built with React Native and Expo that connects teachers with students for online learning. Each teacher gets their own unique invite code, and students can only access courses from their assigned teacher.
 
-## Features
+## Key Features
+
+### 🎓 Unique Teacher Invite System
+- Each teacher receives a unique 6-character invite code
+- Students must enter a teacher code during registration
+- Students only see courses from their assigned teacher
+- Teachers can share their code via copy or native share functionality
+- Complete isolation between different teacher classes
 
 ### For Teachers
+- **Unique Teacher Code**: Automatically generated invite code for your students
+- **Easy Sharing**: Copy or share your teacher code with students
 - **Course Management**: Create and manage courses with pricing and duration
 - **Materials Management**: Upload and share documents, videos, links, and recordings
 - **Access Control**: Toggle visibility of materials for students
@@ -13,12 +22,28 @@ A complete learning management system (LMS) built with React Native and Expo tha
 - **Student Tracking**: View enrollment numbers and manage course access
 
 ### For Students
-- **Course Discovery**: Browse available courses from all teachers
+- **Teacher-Specific Access**: Join a specific teacher's class using their invite code
+- **Course Discovery**: Browse available courses from your assigned teacher only
 - **Enrollment System**: Enroll in courses with payment processing
 - **Access Materials**: View all shared course materials and resources
 - **Join Live Sessions**: One-click access to meeting links
 - **Watch Recordings**: Access all past session recordings
 - **My Courses**: Track all enrolled courses in one place
+
+## How It Works
+
+### For Teachers:
+1. Register as a teacher
+2. Receive a unique 6-character teacher code (e.g., "AB12CD")
+3. Share your code with students via copy/paste or native share
+4. Create courses and materials
+5. Only students with your code can see and enroll in your courses
+
+### For Students:
+1. Register as a student
+2. Enter your teacher's invite code
+3. Access only courses from your assigned teacher
+4. Browse, enroll, and learn from your teacher's content
 
 ## Tech Stack
 

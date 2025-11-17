@@ -13,9 +13,11 @@ import {
 interface AppState {
   // User state
   user: User | null;
+  allUsers: User[]; // Store all users to validate teacher codes
   setUser: (user: User) => void;
   setUserRole: (role: UserRole) => void;
   logout: () => void;
+  findTeacherByCode: (code: string) => User | undefined;
 
   // Courses
   courses: Course[];
@@ -45,21 +47,34 @@ interface AppState {
 
 export const useAppStore = create<AppState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       // Initial state
       user: null,
+      allUsers: [],
       courses: [],
       materials: [],
       meetings: [],
       enrollments: [],
 
       // User actions
-      setUser: (user) => set({ user }),
+      setUser: (user) =>
+        set((state) => ({
+          user,
+          allUsers: state.allUsers.some((u) => u.id === user.id)
+            ? state.allUsers.map((u) => (u.id === user.id ? user : u))
+            : [...state.allUsers, user],
+        })),
       setUserRole: (role) =>
         set((state) => ({
           user: state.user ? { ...state.user, role } : null,
         })),
       logout: () => set({ user: null }),
+      findTeacherByCode: (code) => {
+        const state = get();
+        return state.allUsers.find(
+          (u) => u.role === "teacher" && u.teacherCode === code
+        );
+      },
 
       // Course actions
       addCourse: (course) =>

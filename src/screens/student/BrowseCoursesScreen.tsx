@@ -15,6 +15,11 @@ export default function BrowseCoursesScreen() {
   const user = useAppStore((s) => s.user);
   const courses = useAppStore((s) => s.courses);
   const enrollments = useAppStore((s) => s.enrollments);
+  const allUsers = useAppStore((s) => s.allUsers);
+
+  // Filter courses to only show from the assigned teacher
+  const teacherCourses = courses.filter((c) => c.teacherId === user?.assignedTeacherId);
+  const teacher = allUsers.find((u) => u.id === user?.assignedTeacherId);
 
   const myEnrollments = enrollments.filter((e) => e.studentId === user?.id);
   const isEnrolled = (courseId: string) =>
@@ -25,21 +30,25 @@ export default function BrowseCoursesScreen() {
       {/* Header */}
       <View className="bg-white px-6 py-4 border-b border-gray-200">
         <Text className="text-2xl font-bold text-gray-900">Browse Courses</Text>
-        <Text className="text-sm text-gray-500 mt-1">Discover new learning opportunities</Text>
+        {teacher && (
+          <Text className="text-sm text-gray-500 mt-1">
+            From {teacher.name} ({teacher.teacherCode})
+          </Text>
+        )}
       </View>
 
       <ScrollView className="flex-1">
         <View className="px-6 py-6">
-          {courses.length === 0 ? (
+          {teacherCourses.length === 0 ? (
             <View className="bg-white p-8 rounded-2xl items-center">
               <Ionicons name="search-outline" size={64} color="#D1D5DB" />
               <Text className="text-gray-900 text-lg font-semibold mt-4">No courses available</Text>
               <Text className="text-gray-500 text-center mt-2">
-                Check back later for new courses
+                Your teacher has not created any courses yet
               </Text>
             </View>
           ) : (
-            courses.map((course) => (
+            teacherCourses.map((course) => (
               <Pressable
                 key={course.id}
                 onPress={() =>

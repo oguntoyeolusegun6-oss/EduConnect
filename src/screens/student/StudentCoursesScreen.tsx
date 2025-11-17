@@ -18,8 +18,11 @@ export default function StudentCoursesScreen() {
   const logout = useAppStore((s) => s.logout);
 
   const myEnrollments = enrollments.filter((e) => e.studentId === user?.id);
-  const enrolledCourses = courses.filter((c) =>
-    myEnrollments.some((e) => e.courseId === c.id && e.paymentStatus === "paid")
+  // Only show courses from the assigned teacher that the student is enrolled in
+  const enrolledCourses = courses.filter(
+    (c) =>
+      c.teacherId === user?.assignedTeacherId &&
+      myEnrollments.some((e) => e.courseId === c.id && e.paymentStatus === "paid")
   );
 
   return (

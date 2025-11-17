@@ -1,9 +1,10 @@
-import React from "react";
-import { View, Text, Pressable, ScrollView } from "react-native";
+import React, { useState } from "react";
+import { View, Text, Pressable, ScrollView, Share, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import * as Clipboard from "expo-clipboard";
 import { RootStackParamList } from "../../navigation/RootNavigator";
 import { useAppStore } from "../../state/appStore";
 
@@ -17,6 +18,25 @@ export default function TeacherCoursesScreen() {
   const logout = useAppStore((s) => s.logout);
 
   const myCourses = courses.filter((c) => c.teacherId === user?.id);
+
+  const handleCopyCode = async () => {
+    if (user?.teacherCode) {
+      await Clipboard.setStringAsync(user.teacherCode);
+      Alert.alert("Copied!", `Your teacher code ${user.teacherCode} has been copied to clipboard`);
+    }
+  };
+
+  const handleShareCode = async () => {
+    if (user?.teacherCode) {
+      try {
+        await Share.share({
+          message: `Join my class on EduConnect! Use my teacher code: ${user.teacherCode}`,
+        });
+      } catch (error) {
+        console.error("Error sharing code:", error);
+      }
+    }
+  };
 
   return (
     <View className="flex-1 bg-gray-50" style={{ paddingTop: insets.top }}>
@@ -34,6 +54,39 @@ export default function TeacherCoursesScreen() {
       </View>
 
       <ScrollView className="flex-1">
+        {/* Teacher Code Card */}
+        <View className="px-6 pt-4 pb-2">
+          <View className="bg-gradient-to-r from-purple-600 to-pink-500 p-6 rounded-2xl">
+            <View className="flex-row items-center justify-between mb-3">
+              <View className="flex-1">
+                <Text className="text-white/80 text-sm mb-1">Your Teacher Code</Text>
+                <Text className="text-white text-3xl font-bold tracking-widest">
+                  {user?.teacherCode || "N/A"}
+                </Text>
+                <Text className="text-white/80 text-xs mt-2">
+                  Students need this code to join your class
+                </Text>
+              </View>
+            </View>
+
+            <View className="flex-row gap-2">
+              <Pressable onPress={handleCopyCode} className="flex-1">
+                <View className="bg-white/20 p-3 rounded-xl flex-row items-center justify-center">
+                  <Ionicons name="copy" size={18} color="white" />
+                  <Text className="text-white font-semibold ml-2">Copy</Text>
+                </View>
+              </Pressable>
+
+              <Pressable onPress={handleShareCode} className="flex-1">
+                <View className="bg-white/20 p-3 rounded-xl flex-row items-center justify-center">
+                  <Ionicons name="share-social" size={18} color="white" />
+                  <Text className="text-white font-semibold ml-2">Share</Text>
+                </View>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+
         {/* Create Course Button */}
         <View className="px-6 py-4">
           <Pressable onPress={() => navigation.navigate("CreateCourse")}>
