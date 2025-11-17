@@ -31,7 +31,13 @@ const linking = {
   prefixes: ["educonnect://", "exp://"],
   config: {
     screens: {
-      Onboarding: "join/:teacherCode",
+      Onboarding: {
+        path: "join/:teacherCode/:courseId?",
+        parse: {
+          teacherCode: (teacherCode: string) => teacherCode,
+          courseId: (courseId: string) => courseId,
+        },
+      },
     },
   },
 };

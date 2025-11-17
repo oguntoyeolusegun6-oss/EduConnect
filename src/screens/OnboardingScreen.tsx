@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, Pressable, TextInput, KeyboardAvoidingView, Platform, Alert } from "react-native";
-import { useRoute, RouteProp } from "@react-navigation/native";
+import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useAppStore } from "../state/appStore";
-import { UserRole } from "../types";
+import { UserRole, Enrollment } from "../types";
 import { RootStackParamList } from "../navigation/RootNavigator";
 
 // Generate a unique 6-character teacher code
@@ -14,9 +15,11 @@ const generateTeacherCode = () => {
 };
 
 type RouteProps = RouteProp<RootStackParamList, "Onboarding">;
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function OnboardingScreen() {
   const route = useRoute<RouteProps>();
+  const navigation = useNavigation<NavigationProp>();
   const insets = useSafeAreaInsets();
   const [selectedRole, setSelectedRole] = useState<UserRole>(null);
   const [name, setName] = useState("");
@@ -24,8 +27,11 @@ export default function OnboardingScreen() {
   const [teacherCode, setTeacherCode] = useState("");
   const setUser = useAppStore((s) => s.setUser);
   const findTeacherByCode = useAppStore((s) => s.findTeacherByCode);
+  const courses = useAppStore((s) => s.courses);
+  const addEnrollment = useAppStore((s) => s.addEnrollment);
+  const enrollInCourse = useAppStore((s) => s.enrollInCourse);
 
-  // Handle deep link with teacher code
+  // Handle deep link with teacher code and optional courseId
   useEffect(() => {
     if (route.params?.teacherCode) {
       setTeacherCode(route.params.teacherCode.toUpperCase());
@@ -52,13 +58,42 @@ export default function OnboardingScreen() {
       }
 
       // Create student linked to teacher
-      setUser({
+      const newStudent = {
         id: `user_${Date.now()}`,
         name,
         email,
-        role: "student",
+        role: "student" as const,
         assignedTeacherId: teacher.id,
-      });
+      };
+
+      setUser(newStudent);
+
+      // If courseId was provided in the link, auto-enroll in that course
+      if (route.params?.courseId) {
+        const targetCourse = courses.find((c) => c.id === route.params?.courseId);
+        if (targetCourse && targetCourse.teacherId === teacher.id) {
+          // Create enrollment
+          const newEnrollment: Enrollment = {
+            id: `enrollment_${Date.now()}`,
+            studentId: newStudent.id,
+            courseId: targetCourse.id,
+            enrolledAt: Date.now(),
+            paymentStatus: "paid", // Auto-enrolling from link
+          };
+
+          addEnrollment(newEnrollment);
+          enrollInCourse(targetCourse.id, newStudent.id);
+
+          // Show success message
+          setTimeout(() => {
+            Alert.alert(
+              "Success!",
+              `You have been enrolled in ${targetCourse.title}`,
+              [{ text: "OK" }]
+            );
+          }, 500);
+        }
+      }
     } else {
       // Create teacher with unique code
       const newTeacherCode = generateTeacherCode();

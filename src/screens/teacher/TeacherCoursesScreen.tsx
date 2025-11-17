@@ -43,6 +43,28 @@ export default function TeacherCoursesScreen() {
     }
   };
 
+  const handleShareCourseLink = async (courseId: string, courseTitle: string) => {
+    if (user?.teacherCode) {
+      const courseRegistrationLink = Linking.createURL(`join/${user.teacherCode}/${courseId}`);
+
+      try {
+        await Share.share({
+          message: `Join my course: ${courseTitle}\n\nRegister here: ${courseRegistrationLink}\n\nThis link will automatically enroll you in this course!`,
+        });
+      } catch (error) {
+        console.error("Error sharing course link:", error);
+      }
+    }
+  };
+
+  const handleCopyCourseLink = async (courseId: string) => {
+    if (user?.teacherCode) {
+      const courseRegistrationLink = Linking.createURL(`join/${user.teacherCode}/${courseId}`);
+      await Clipboard.setStringAsync(courseRegistrationLink);
+      Alert.alert("Copied!", "Course registration link copied to clipboard");
+    }
+  };
+
   return (
     <View className="flex-1 bg-gray-50" style={{ paddingTop: insets.top }}>
       {/* Header */}
@@ -114,11 +136,8 @@ export default function TeacherCoursesScreen() {
             </View>
           ) : (
             myCourses.map((course) => (
-              <Pressable
-                key={course.id}
-                onPress={() => navigation.navigate("CourseDetail", { courseId: course.id })}
-              >
-                <View className="bg-white p-5 rounded-2xl mb-4 border border-gray-200">
+              <View key={course.id} className="bg-white p-5 rounded-2xl mb-4 border border-gray-200">
+                <Pressable onPress={() => navigation.navigate("CourseDetail", { courseId: course.id })}>
                   <Text className="text-xl font-bold text-gray-900">{course.title}</Text>
                   <Text className="text-gray-600 mt-2" numberOfLines={2}>
                     {course.description}
@@ -136,8 +155,48 @@ export default function TeacherCoursesScreen() {
                       <Text className="text-gray-500 ml-1">· {course.duration}</Text>
                     </View>
                   </View>
+                </Pressable>
+
+                {/* Course Registration Link */}
+                <View className="mt-4 pt-4 border-t border-gray-100">
+                  <View className="flex-row items-center justify-between mb-2">
+                    <View className="flex-row items-center">
+                      <Ionicons name="link" size={16} color="#10B981" />
+                      <Text className="text-green-600 font-semibold text-sm ml-1">
+                        Course Registration Link
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View className="flex-row gap-2">
+                    <Pressable
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        handleCopyCourseLink(course.id);
+                      }}
+                      className="flex-1"
+                    >
+                      <View className="bg-green-50 p-2 rounded-lg flex-row items-center justify-center border border-green-200">
+                        <Ionicons name="copy" size={14} color="#10B981" />
+                        <Text className="text-green-700 font-semibold text-xs ml-1">Copy Link</Text>
+                      </View>
+                    </Pressable>
+
+                    <Pressable
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        handleShareCourseLink(course.id, course.title);
+                      }}
+                      className="flex-1"
+                    >
+                      <View className="bg-green-50 p-2 rounded-lg flex-row items-center justify-center border border-green-200">
+                        <Ionicons name="share-social" size={14} color="#10B981" />
+                        <Text className="text-green-700 font-semibold text-xs ml-1">Share Link</Text>
+                      </View>
+                    </Pressable>
+                  </View>
                 </View>
-              </Pressable>
+              </View>
             ))
           )}
         </View>

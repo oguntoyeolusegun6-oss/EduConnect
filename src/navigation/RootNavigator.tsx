@@ -18,7 +18,7 @@ import EnrollmentScreen from "../screens/student/EnrollmentScreen";
 import { useAppStore } from "../state/appStore";
 
 export type RootStackParamList = {
-  Onboarding: { teacherCode?: string } | undefined;
+  Onboarding: { teacherCode?: string; courseId?: string } | undefined;
   TeacherTabs: undefined;
   StudentTabs: undefined;
   CreateCourse: undefined;
