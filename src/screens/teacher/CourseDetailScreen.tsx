@@ -1,8 +1,10 @@
 import React from "react";
-import { View, Text, Pressable, ScrollView, Alert } from "react-native";
+import { View, Text, Pressable, ScrollView, Alert, Share } from "react-native";
 import { useRoute, useNavigation, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Ionicons } from "@expo/vector-icons";
+import * as Clipboard from "expo-clipboard";
+import * as Linking from "expo-linking";
 import { RootStackParamList } from "../../navigation/RootNavigator";
 import { useAppStore } from "../../state/appStore";
 
@@ -14,14 +16,25 @@ export default function CourseDetailScreen() {
   const navigation = useNavigation<NavigationProp>();
   const { courseId } = route.params;
 
+  const user = useAppStore((s) => s.user);
   const courses = useAppStore((s) => s.courses);
   const materials = useAppStore((s) => s.materials);
   const meetings = useAppStore((s) => s.meetings);
+  const allUsers = useAppStore((s) => s.allUsers);
+  const enrollments = useAppStore((s) => s.enrollments);
   const deleteCourse = useAppStore((s) => s.deleteCourse);
 
   const course = courses.find((c) => c.id === courseId);
   const courseMaterials = materials.filter((m) => m.courseId === courseId);
   const courseMeetings = meetings.filter((m) => m.courseId === courseId);
+
+  // Get enrolled students
+  const courseEnrollments = enrollments.filter(
+    (e) => e.courseId === courseId && e.paymentStatus === "paid"
+  );
+  const enrolledStudents = allUsers.filter((u) =>
+    courseEnrollments.some((e) => e.studentId === u.id)
+  );
 
   if (!course) {
     return (
@@ -30,6 +43,32 @@ export default function CourseDetailScreen() {
       </View>
     );
   }
+
+  const handleShareCourseLink = async () => {
+    if (user?.teacherCode) {
+      const registrationLink = Linking.createURL("join", {
+        queryParams: { teacherCode: user.teacherCode },
+      });
+
+      try {
+        await Share.share({
+          message: `Join my course: ${course.title}\n\nPrice: $${course.price} • Duration: ${course.duration}\n\nRegister here: ${registrationLink}\n\nOr use teacher code: ${user.teacherCode}`,
+        });
+      } catch (error) {
+        console.error("Error sharing link:", error);
+      }
+    }
+  };
+
+  const handleCopyLink = async () => {
+    if (user?.teacherCode) {
+      const registrationLink = Linking.createURL("join", {
+        queryParams: { teacherCode: user.teacherCode },
+      });
+      await Clipboard.setStringAsync(registrationLink);
+      Alert.alert("Copied!", "Registration link copied to clipboard");
+    }
+  };
 
   const handleDelete = () => {
     Alert.alert(
@@ -68,9 +107,77 @@ export default function CourseDetailScreen() {
             </View>
             <View className="flex-row items-center">
               <Ionicons name="people" size={20} color="#7C3AED" />
-              <Text className="text-gray-600 ml-1">{course.enrolledStudents.length} enrolled</Text>
+              <Text className="text-gray-600 ml-1">{enrolledStudents.length} enrolled</Text>
             </View>
           </View>
+        </View>
+
+        {/* Course Registration Link */}
+        <View className="bg-gradient-to-r from-green-600 to-emerald-500 p-5 rounded-2xl mb-4">
+          <View className="flex-row items-center mb-2">
+            <Ionicons name="link" size={20} color="white" />
+            <Text className="text-white font-bold text-lg ml-2">Course Registration Link</Text>
+          </View>
+          <Text className="text-white/80 text-sm mb-4">
+            Share this link for students to register for this course
+          </Text>
+
+          <View className="flex-row gap-2">
+            <Pressable onPress={handleCopyLink} className="flex-1">
+              <View className="bg-white/20 p-3 rounded-xl flex-row items-center justify-center">
+                <Ionicons name="copy" size={18} color="white" />
+                <Text className="text-white font-semibold ml-2">Copy Link</Text>
+              </View>
+            </Pressable>
+
+            <Pressable onPress={handleShareCourseLink} className="flex-1">
+              <View className="bg-white/20 p-3 rounded-xl flex-row items-center justify-center">
+                <Ionicons name="share-social" size={18} color="white" />
+                <Text className="text-white font-semibold ml-2">Share Link</Text>
+              </View>
+            </Pressable>
+          </View>
+        </View>
+
+        {/* Enrolled Students List */}
+        <View className="bg-white p-5 rounded-2xl mb-4">
+          <View className="flex-row items-center justify-between mb-4">
+            <Text className="text-gray-900 font-bold text-lg">Enrolled Students</Text>
+            <View className="bg-purple-100 px-3 py-1 rounded-full">
+              <Text className="text-purple-600 font-bold">{enrolledStudents.length}</Text>
+            </View>
+          </View>
+
+          {enrolledStudents.length === 0 ? (
+            <View className="py-6 items-center">
+              <Ionicons name="people-outline" size={48} color="#D1D5DB" />
+              <Text className="text-gray-500 mt-2 text-center">
+                No students enrolled yet. Share your course link!
+              </Text>
+            </View>
+          ) : (
+            <View>
+              {enrolledStudents.map((student, index) => (
+                <View
+                  key={student.id}
+                  className={`flex-row items-center py-3 ${
+                    index !== enrolledStudents.length - 1 ? "border-b border-gray-100" : ""
+                  }`}
+                >
+                  <View className="bg-purple-100 p-3 rounded-full mr-3">
+                    <Ionicons name="person" size={20} color="#7C3AED" />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-gray-900 font-semibold">{student.name}</Text>
+                    <Text className="text-gray-500 text-sm">{student.email}</Text>
+                  </View>
+                  <View className="bg-green-50 px-2 py-1 rounded">
+                    <Text className="text-green-700 text-xs font-semibold">Enrolled</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
         </View>
 
         {/* Action Cards */}

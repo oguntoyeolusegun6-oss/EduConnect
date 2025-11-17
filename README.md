@@ -7,10 +7,17 @@ A complete learning management system (LMS) built with React Native and Expo tha
 ### 🎓 Unique Teacher Invite System
 - Each teacher receives a unique 6-character invite code
 - **Shareable Registration Links**: Generate direct links that auto-fill the teacher code
+- **Per-Course Registration Links**: Each course has its own shareable link with course details
 - Students can join via deep link or manual code entry
 - Students only see courses from their assigned teacher
 - Teachers can share via copy, native share, or link
 - Complete isolation between different teacher classes
+
+### 👥 Student Management
+- **View Enrolled Students**: See complete list of students enrolled in each course
+- **Student Information**: Access student names and emails
+- **Real-time Enrollment Tracking**: Monitor enrollment numbers across all courses
+- **Per-Course Student Lists**: Each course shows its specific enrolled students
 
 ### 📁 File Library & Upload System
 - **Personal File Library**: Teachers can upload files to a reusable library
@@ -23,6 +30,8 @@ A complete learning management system (LMS) built with React Native and Expo tha
 ### For Teachers
 - **Unique Teacher Code**: Automatically generated invite code for your students
 - **Registration Link Generator**: Create shareable links for easy student registration
+- **Per-Course Links**: Generate specific registration links for each course
+- **Student List View**: See all enrolled students with their details for each course
 - **Easy Sharing**: Copy code, share link, or use native share functionality
 - **Course Management**: Create and manage courses with pricing and duration
 - **File Upload**: Upload actual files (PDFs, docs, videos) to your personal library
