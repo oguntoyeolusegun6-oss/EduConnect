@@ -21,18 +21,29 @@ export default function ManageMaterialsScreen() {
   const route = useRoute<RouteProps>();
   const { courseId } = route.params;
 
+  const user = useAppStore((s) => s.user);
   const materials = useAppStore((s) => s.materials);
   const addMaterial = useAppStore((s) => s.addMaterial);
   const deleteMaterial = useAppStore((s) => s.deleteMaterial);
   const toggleMaterialVisibility = useAppStore((s) => s.toggleMaterialVisibility);
+  const libraryFiles = useAppStore((s) => s.libraryFiles);
+  const addLibraryFileToCourse = useAppStore((s) => s.addLibraryFileToCourse);
 
   const [showAddForm, setShowAddForm] = useState(false);
+  const [showLibraryPicker, setShowLibraryPicker] = useState(false);
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [description, setDescription] = useState("");
   const [type, setType] = useState<CourseMaterial["type"]>("document");
 
   const courseMaterials = materials.filter((m) => m.courseId === courseId);
+  const myLibraryFiles = libraryFiles.filter((f) => f.teacherId === user?.id);
+
+  const handleAddFromLibrary = (fileId: string) => {
+    addLibraryFileToCourse(fileId, courseId);
+    setShowLibraryPicker(false);
+    Alert.alert("Success", "File added from library!");
+  };
 
   const handleAddMaterial = () => {
     if (!title || !url) {
@@ -87,15 +98,55 @@ export default function ManageMaterialsScreen() {
     >
       <ScrollView className="flex-1">
         <View className="px-6 py-6">
-          {/* Add Material Button */}
-          <Pressable onPress={() => setShowAddForm(!showAddForm)}>
-            <View className="bg-purple-600 p-4 rounded-2xl flex-row items-center justify-center mb-6">
-              <Ionicons name={showAddForm ? "close-circle" : "add-circle"} size={24} color="white" />
-              <Text className="text-white text-base font-bold ml-2">
-                {showAddForm ? "Cancel" : "Add Material"}
-              </Text>
+          {/* Add Material Buttons */}
+          <View className="flex-row gap-3 mb-6">
+            <Pressable onPress={() => setShowAddForm(!showAddForm)} className="flex-1">
+              <View className="bg-purple-600 p-4 rounded-2xl flex-row items-center justify-center">
+                <Ionicons name={showAddForm ? "close-circle" : "add-circle"} size={24} color="white" />
+                <Text className="text-white text-base font-bold ml-2">
+                  {showAddForm ? "Cancel" : "Add New"}
+                </Text>
+              </View>
+            </Pressable>
+
+            <Pressable onPress={() => setShowLibraryPicker(!showLibraryPicker)} className="flex-1">
+              <View className="bg-green-600 p-4 rounded-2xl flex-row items-center justify-center">
+                <Ionicons name="folder" size={24} color="white" />
+                <Text className="text-white text-base font-bold ml-2">From Library</Text>
+              </View>
+            </Pressable>
+          </View>
+
+          {/* Library File Picker */}
+          {showLibraryPicker && (
+            <View className="bg-white p-5 rounded-2xl mb-6">
+              <Text className="text-gray-900 text-lg font-bold mb-4">Select from Library</Text>
+
+              {myLibraryFiles.length === 0 ? (
+                <View className="py-6 items-center">
+                  <Ionicons name="folder-open-outline" size={48} color="#D1D5DB" />
+                  <Text className="text-gray-500 mt-2 text-center">
+                    No files in your library yet. Add files in the Library tab.
+                  </Text>
+                </View>
+              ) : (
+                <ScrollView className="max-h-96">
+                  {myLibraryFiles.map((file) => (
+                    <Pressable key={file.id} onPress={() => handleAddFromLibrary(file.id)}>
+                      <View className="bg-gray-50 p-4 rounded-xl mb-2 flex-row items-center">
+                        <Ionicons name="document" size={24} color="#7C3AED" />
+                        <View className="flex-1 ml-3">
+                          <Text className="text-gray-900 font-semibold">{file.title}</Text>
+                          <Text className="text-gray-500 text-xs">{file.fileName}</Text>
+                        </View>
+                        <Ionicons name="add-circle" size={24} color="#10B981" />
+                      </View>
+                    </Pressable>
+                  ))}
+                </ScrollView>
+              )}
             </View>
-          </Pressable>
+          )}
 
           {/* Add Material Form */}
           {showAddForm && (

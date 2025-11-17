@@ -1,17 +1,22 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { View, Text, Pressable, TextInput, KeyboardAvoidingView, Platform, Alert } from "react-native";
+import { useRoute, RouteProp } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useAppStore } from "../state/appStore";
 import { UserRole } from "../types";
+import { RootStackParamList } from "../navigation/RootNavigator";
 
 // Generate a unique 6-character teacher code
 const generateTeacherCode = () => {
   return Math.random().toString(36).substring(2, 8).toUpperCase();
 };
 
+type RouteProps = RouteProp<RootStackParamList, "Onboarding">;
+
 export default function OnboardingScreen() {
+  const route = useRoute<RouteProps>();
   const insets = useSafeAreaInsets();
   const [selectedRole, setSelectedRole] = useState<UserRole>(null);
   const [name, setName] = useState("");
@@ -19,6 +24,14 @@ export default function OnboardingScreen() {
   const [teacherCode, setTeacherCode] = useState("");
   const setUser = useAppStore((s) => s.setUser);
   const findTeacherByCode = useAppStore((s) => s.findTeacherByCode);
+
+  // Handle deep link with teacher code
+  useEffect(() => {
+    if (route.params?.teacherCode) {
+      setTeacherCode(route.params.teacherCode.toUpperCase());
+      setSelectedRole("student");
+    }
+  }, [route.params]);
 
   const handleContinue = () => {
     if (!selectedRole || !name || !email) {

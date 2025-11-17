@@ -1,7 +1,9 @@
 import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { NavigationContainer } from "@react-navigation/native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import * as Linking from "expo-linking";
 import RootNavigator from "./src/navigation/RootNavigator";
 
 /*
@@ -25,11 +27,20 @@ const openai_api_key = Constants.expoConfig.extra.apikey;
 
 */
 
+const linking = {
+  prefixes: ["educonnect://", "exp://"],
+  config: {
+    screens: {
+      Onboarding: "join/:teacherCode",
+    },
+  },
+};
+
 export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <NavigationContainer>
+        <NavigationContainer linking={linking}>
           <RootNavigator />
           <StatusBar style="auto" />
         </NavigationContainer>

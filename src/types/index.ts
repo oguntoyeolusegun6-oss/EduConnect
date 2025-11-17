@@ -26,11 +26,33 @@ export interface CourseMaterial {
   id: string;
   courseId: string;
   title: string;
-  type: "document" | "video" | "link" | "recording";
+  type: "document" | "video" | "link" | "recording" | "file";
   url: string;
   description?: string;
   isVisible: boolean; // Teacher controls visibility
   uploadedAt: number;
+  fileUri?: string; // Local file URI for uploaded files
+  fileName?: string; // Original file name
+  fileSize?: number; // File size in bytes
+  mimeType?: string; // File MIME type
+  fromLibrary?: boolean; // If this was added from teacher's library
+  libraryFileId?: string; // Reference to library file if copied from library
+}
+
+// New: Teacher's personal file library
+export interface LibraryFile {
+  id: string;
+  teacherId: string;
+  title: string;
+  description?: string;
+  type: "document" | "video" | "file" | "folder";
+  fileUri: string;
+  fileName: string;
+  fileSize: number;
+  mimeType: string;
+  uploadedAt: number;
+  tags?: string[]; // For organization
+  usedInCourses: string[]; // Track which courses use this file
 }
 
 export interface MeetingSession {

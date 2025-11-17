@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React from "react";
 import { View, Text, Pressable, ScrollView, Share, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import * as Clipboard from "expo-clipboard";
+import * as Linking from "expo-linking";
 import { RootStackParamList } from "../../navigation/RootNavigator";
 import { useAppStore } from "../../state/appStore";
 
@@ -26,14 +27,18 @@ export default function TeacherCoursesScreen() {
     }
   };
 
-  const handleShareCode = async () => {
+  const handleShareLink = async () => {
     if (user?.teacherCode) {
+      const registrationLink = Linking.createURL("join", {
+        queryParams: { teacherCode: user.teacherCode },
+      });
+
       try {
         await Share.share({
-          message: `Join my class on EduConnect! Use my teacher code: ${user.teacherCode}`,
+          message: `Join my class on EduConnect!\n\nClick this link to register: ${registrationLink}\n\nOr use teacher code: ${user.teacherCode}`,
         });
       } catch (error) {
-        console.error("Error sharing code:", error);
+        console.error("Error sharing link:", error);
       }
     }
   };
@@ -73,14 +78,14 @@ export default function TeacherCoursesScreen() {
               <Pressable onPress={handleCopyCode} className="flex-1">
                 <View className="bg-white/20 p-3 rounded-xl flex-row items-center justify-center">
                   <Ionicons name="copy" size={18} color="white" />
-                  <Text className="text-white font-semibold ml-2">Copy</Text>
+                  <Text className="text-white font-semibold ml-2">Copy Code</Text>
                 </View>
               </Pressable>
 
-              <Pressable onPress={handleShareCode} className="flex-1">
+              <Pressable onPress={handleShareLink} className="flex-1">
                 <View className="bg-white/20 p-3 rounded-xl flex-row items-center justify-center">
                   <Ionicons name="share-social" size={18} color="white" />
-                  <Text className="text-white font-semibold ml-2">Share</Text>
+                  <Text className="text-white font-semibold ml-2">Share Link</Text>
                 </View>
               </Pressable>
             </View>

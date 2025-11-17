@@ -8,6 +8,7 @@ import {
   CourseMaterial,
   MeetingSession,
   Enrollment,
+  LibraryFile,
 } from "../types";
 
 interface AppState {
@@ -33,6 +34,13 @@ interface AppState {
   deleteMaterial: (materialId: string) => void;
   toggleMaterialVisibility: (materialId: string) => void;
 
+  // File Library
+  libraryFiles: LibraryFile[];
+  addLibraryFile: (file: LibraryFile) => void;
+  updateLibraryFile: (fileId: string, updates: Partial<LibraryFile>) => void;
+  deleteLibraryFile: (fileId: string) => void;
+  addLibraryFileToCourse: (fileId: string, courseId: string) => void;
+
   // Meetings
   meetings: MeetingSession[];
   addMeeting: (meeting: MeetingSession) => void;
@@ -55,6 +63,7 @@ export const useAppStore = create<AppState>()(
       materials: [],
       meetings: [],
       enrollments: [],
+      libraryFiles: [],
 
       // User actions
       setUser: (user) =>
@@ -117,6 +126,55 @@ export const useAppStore = create<AppState>()(
             m.id === materialId ? { ...m, isVisible: !m.isVisible } : m
           ),
         })),
+
+      // Library file actions
+      addLibraryFile: (file) =>
+        set((state) => ({ libraryFiles: [...state.libraryFiles, file] })),
+      updateLibraryFile: (fileId, updates) =>
+        set((state) => ({
+          libraryFiles: state.libraryFiles.map((f) =>
+            f.id === fileId ? { ...f, ...updates } : f
+          ),
+        })),
+      deleteLibraryFile: (fileId) =>
+        set((state) => ({
+          libraryFiles: state.libraryFiles.filter((f) => f.id !== fileId),
+        })),
+      addLibraryFileToCourse: (fileId, courseId) =>
+        set((state) => {
+          const libraryFile = state.libraryFiles.find((f) => f.id === fileId);
+          if (!libraryFile) return state;
+
+          // Update library file to track this course
+          const updatedLibraryFiles = state.libraryFiles.map((f) =>
+            f.id === fileId
+              ? { ...f, usedInCourses: [...f.usedInCourses, courseId] }
+              : f
+          );
+
+          // Create a new material from the library file
+          const newMaterial: CourseMaterial = {
+            id: `material_${Date.now()}`,
+            courseId,
+            title: libraryFile.title,
+            type: libraryFile.type === "folder" ? "file" : libraryFile.type,
+            url: libraryFile.fileUri,
+            description: libraryFile.description,
+            isVisible: true,
+            uploadedAt: Date.now(),
+            fileUri: libraryFile.fileUri,
+            fileName: libraryFile.fileName,
+            fileSize: libraryFile.fileSize,
+            mimeType: libraryFile.mimeType,
+            fromLibrary: true,
+            libraryFileId: fileId,
+          };
+
+          return {
+            libraryFiles: updatedLibraryFiles,
+            materials: [...state.materials, newMaterial],
+          };
+        }),
 
       // Meeting actions
       addMeeting: (meeting) =>

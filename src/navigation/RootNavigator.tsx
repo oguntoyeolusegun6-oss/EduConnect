@@ -10,6 +10,7 @@ import CreateCourseScreen from "../screens/teacher/CreateCourseScreen";
 import CourseDetailScreen from "../screens/teacher/CourseDetailScreen";
 import ManageMaterialsScreen from "../screens/teacher/ManageMaterialsScreen";
 import ManageMeetingsScreen from "../screens/teacher/ManageMeetingsScreen";
+import FileLibraryScreen from "../screens/teacher/FileLibraryScreen";
 import StudentCoursesScreen from "../screens/student/StudentCoursesScreen";
 import BrowseCoursesScreen from "../screens/student/BrowseCoursesScreen";
 import StudentCourseDetailScreen from "../screens/student/StudentCourseDetailScreen";
@@ -17,19 +18,21 @@ import EnrollmentScreen from "../screens/student/EnrollmentScreen";
 import { useAppStore } from "../state/appStore";
 
 export type RootStackParamList = {
-  Onboarding: undefined;
+  Onboarding: { teacherCode?: string } | undefined;
   TeacherTabs: undefined;
   StudentTabs: undefined;
   CreateCourse: undefined;
   CourseDetail: { courseId: string };
   ManageMaterials: { courseId: string };
   ManageMeetings: { courseId: string };
+  FileLibrary: undefined;
   StudentCourseDetail: { courseId: string };
   Enrollment: { courseId: string };
 };
 
 export type TeacherTabParamList = {
   MyCourses: undefined;
+  Library: undefined;
 };
 
 export type StudentTabParamList = {
@@ -57,6 +60,16 @@ function TeacherTabs() {
           tabBarLabel: "My Courses",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="book" size={size} color={color} />
+          ),
+        }}
+      />
+      <TeacherTab.Screen
+        name="Library"
+        component={FileLibraryScreen}
+        options={{
+          tabBarLabel: "File Library",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="folder" size={size} color={color} />
           ),
         }}
       />
