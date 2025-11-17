@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, Pressable, TextInput, KeyboardAvoidingView, Platform, Alert } from "react-native";
+import { View, Text, Pressable, TextInput, KeyboardAvoidingView, Platform, Alert, ScrollView } from "react-native";
 import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,6 +8,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useAppStore } from "../state/appStore";
 import { UserRole, Enrollment } from "../types";
 import { RootStackParamList } from "../navigation/RootNavigator";
+import WebContainer from "../components/WebContainer";
 
 // Generate a unique 6-character teacher code
 const generateTeacherCode = () => {
@@ -188,29 +189,36 @@ export default function OnboardingScreen() {
         end={{ x: 1, y: 1 }}
         style={{ flex: 1 }}
       >
-        <View style={{ flex: 1, paddingTop: insets.top + 20, paddingBottom: insets.bottom }}>
-          <View className="flex-1 px-6">
-            {/* Header */}
-            <View className="items-center mb-12">
-              <Ionicons name="school" size={64} color="white" />
-              <Text className="text-white text-4xl font-bold mt-4">EduConnect</Text>
-              <Text className="text-white/80 text-lg mt-2">Learn, Teach, Connect</Text>
+        <ScrollView
+          contentContainerStyle={{
+            flexGrow: 1,
+            paddingTop: Platform.OS === "web" ? 40 : insets.top + 20,
+            paddingBottom: Platform.OS === "web" ? 40 : insets.bottom,
+          }}
+        >
+          <WebContainer maxWidth="lg">
+            <View className="flex-1 px-6 md:px-12 lg:px-20">
+              {/* Header */}
+              <View className="items-center mb-8 md:mb-12">
+                <Ionicons name="school" size={Platform.OS === "web" ? 80 : 64} color="white" />
+                <Text className="text-white text-4xl md:text-6xl font-bold mt-4">EduConnect</Text>
+                <Text className="text-white/80 text-lg md:text-2xl mt-2">Learn, Teach, Connect</Text>
 
-              {/* Admin Login Button */}
-              <Pressable
-                onPress={() => navigation.navigate("AdminLogin" as any)}
-                className="mt-4"
-              >
-                <View className="bg-white/10 px-4 py-2 rounded-full border border-white/30">
-                  <View className="flex-row items-center">
-                    <Ionicons name="shield-checkmark" size={16} color="white" />
-                    <Text className="text-white text-sm font-semibold ml-2">
-                      Admin Access
-                    </Text>
+                {/* Admin Login Button */}
+                <Pressable
+                  onPress={() => navigation.navigate("AdminLogin" as any)}
+                  className="mt-4 md:mt-6"
+                >
+                  <View className="bg-white/10 px-4 py-2 md:px-6 md:py-3 rounded-full border border-white/30">
+                    <View className="flex-row items-center">
+                      <Ionicons name="shield-checkmark" size={Platform.OS === "web" ? 20 : 16} color="white" />
+                      <Text className="text-white text-sm md:text-base font-semibold ml-2">
+                        Admin Access
+                      </Text>
+                    </View>
                   </View>
-                </View>
-              </Pressable>
-            </View>
+                </Pressable>
+              </View>
 
             {/* Role Selection */}
             <View className="mb-8">
@@ -424,7 +432,8 @@ export default function OnboardingScreen() {
               </View>
             </Pressable>
           </View>
-        </View>
+        </WebContainer>
+      </ScrollView>
       </LinearGradient>
     </KeyboardAvoidingView>
   );

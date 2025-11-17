@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, ScrollView, Pressable, RefreshControl } from "react-native";
+import { View, Text, ScrollView, Pressable, RefreshControl, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppStore } from "../../state/appStore";
 import { userService, courseService, enrollmentService } from "../../services/database-service";
+import WebContainer from "../../components/WebContainer";
 
 interface DashboardStats {
   totalUsers: number;
@@ -183,73 +184,75 @@ export default function AdminDashboardScreen() {
   }
 
   return (
-    <View className="flex-1 bg-gray-50" style={{ paddingTop: insets.top }}>
+    <View className="flex-1 bg-gray-50" style={{ paddingTop: Platform.OS === "web" ? 0 : insets.top }}>
       {/* Header */}
-      <View className="bg-gradient-to-r from-purple-600 to-pink-500 px-6 py-6">
-        <View className="flex-row items-center justify-between mb-4">
-          <View>
-            <Text className="text-white text-3xl font-bold">Admin Dashboard</Text>
-            <Text className="text-white/80 text-sm mt-1">
-              Welcome back, {user?.name || "Admin"}
-            </Text>
-          </View>
-          <Pressable onPress={logout}>
-            <View className="bg-white/20 p-3 rounded-full">
-              <Ionicons name="log-out-outline" size={24} color="white" />
+      <View className="bg-gradient-to-r from-purple-600 to-pink-500 px-6 md:px-12 py-6 md:py-8">
+        <WebContainer maxWidth="2xl">
+          <View className="flex-row items-center justify-between mb-4">
+            <View>
+              <Text className="text-white text-3xl md:text-4xl font-bold">Admin Dashboard</Text>
+              <Text className="text-white/80 text-sm md:text-base mt-1">
+                Welcome back, {user?.name || "Admin"}
+              </Text>
             </View>
-          </Pressable>
-        </View>
-
-        {/* Stats Cards */}
-        <View className="flex-row flex-wrap gap-3">
-          <View className="bg-white/20 p-4 rounded-xl flex-1 min-w-[45%]">
-            <View className="flex-row items-center justify-between">
-              <View>
-                <Text className="text-white/80 text-xs">Total Users</Text>
-                <Text className="text-white text-2xl font-bold mt-1">
-                  {stats.totalUsers}
-                </Text>
+            <Pressable onPress={logout}>
+              <View className="bg-white/20 p-3 rounded-full">
+                <Ionicons name="log-out-outline" size={24} color="white" />
               </View>
-              <Ionicons name="people" size={32} color="white" />
-            </View>
+            </Pressable>
           </View>
 
-          <View className="bg-white/20 p-4 rounded-xl flex-1 min-w-[45%]">
-            <View className="flex-row items-center justify-between">
-              <View>
-                <Text className="text-white/80 text-xs">Teachers</Text>
-                <Text className="text-white text-2xl font-bold mt-1">
-                  {stats.totalTeachers}
-                </Text>
+          {/* Stats Cards */}
+          <View className="flex-row flex-wrap gap-3 md:gap-4">
+            <View className="bg-white/20 p-4 md:p-6 rounded-xl flex-1 min-w-[45%] md:min-w-[22%]">
+              <View className="flex-row items-center justify-between">
+                <View>
+                  <Text className="text-white/80 text-xs md:text-sm">Total Users</Text>
+                  <Text className="text-white text-2xl md:text-3xl font-bold mt-1">
+                    {stats.totalUsers}
+                  </Text>
+                </View>
+                <Ionicons name="people" size={Platform.OS === "web" ? 40 : 32} color="white" />
               </View>
-              <Ionicons name="briefcase" size={32} color="white" />
             </View>
-          </View>
 
-          <View className="bg-white/20 p-4 rounded-xl flex-1 min-w-[45%]">
-            <View className="flex-row items-center justify-between">
-              <View>
-                <Text className="text-white/80 text-xs">Students</Text>
-                <Text className="text-white text-2xl font-bold mt-1">
-                  {stats.totalStudents}
-                </Text>
+            <View className="bg-white/20 p-4 md:p-6 rounded-xl flex-1 min-w-[45%] md:min-w-[22%]">
+              <View className="flex-row items-center justify-between">
+                <View>
+                  <Text className="text-white/80 text-xs md:text-sm">Teachers</Text>
+                  <Text className="text-white text-2xl md:text-3xl font-bold mt-1">
+                    {stats.totalTeachers}
+                  </Text>
+                </View>
+                <Ionicons name="briefcase" size={Platform.OS === "web" ? 40 : 32} color="white" />
               </View>
-              <Ionicons name="school" size={32} color="white" />
             </View>
-          </View>
 
-          <View className="bg-white/20 p-4 rounded-xl flex-1 min-w-[45%]">
-            <View className="flex-row items-center justify-between">
-              <View>
-                <Text className="text-white/80 text-xs">Courses</Text>
-                <Text className="text-white text-2xl font-bold mt-1">
-                  {stats.totalCourses}
-                </Text>
+            <View className="bg-white/20 p-4 md:p-6 rounded-xl flex-1 min-w-[45%] md:min-w-[22%]">
+              <View className="flex-row items-center justify-between">
+                <View>
+                  <Text className="text-white/80 text-xs md:text-sm">Students</Text>
+                  <Text className="text-white text-2xl md:text-3xl font-bold mt-1">
+                    {stats.totalStudents}
+                  </Text>
+                </View>
+                <Ionicons name="school" size={Platform.OS === "web" ? 40 : 32} color="white" />
               </View>
-              <Ionicons name="book" size={32} color="white" />
+            </View>
+
+            <View className="bg-white/20 p-4 md:p-6 rounded-xl flex-1 min-w-[45%] md:min-w-[22%]">
+              <View className="flex-row items-center justify-between">
+                <View>
+                  <Text className="text-white/80 text-xs md:text-sm">Courses</Text>
+                  <Text className="text-white text-2xl md:text-3xl font-bold mt-1">
+                    {stats.totalCourses}
+                  </Text>
+                </View>
+                <Ionicons name="book" size={Platform.OS === "web" ? 40 : 32} color="white" />
+              </View>
             </View>
           </View>
-        </View>
+        </WebContainer>
       </View>
 
       <ScrollView
@@ -258,14 +261,15 @@ export default function AdminDashboardScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        {/* Recent Users */}
-        <View className="px-6 py-4">
-          <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-gray-900 text-xl font-bold">Recent Users</Text>
-            <Pressable>
-              <Text className="text-purple-600 font-semibold">View All</Text>
-            </Pressable>
-          </View>
+        <WebContainer maxWidth="2xl">
+          {/* Recent Users */}
+          <View className="px-6 md:px-12 py-4 md:py-6">
+            <View className="flex-row items-center justify-between mb-3">
+              <Text className="text-gray-900 text-xl md:text-2xl font-bold">Recent Users</Text>
+              <Pressable>
+                <Text className="text-purple-600 font-semibold">View All</Text>
+              </Pressable>
+            </View>
 
           {stats.recentUsers.map((user: any) => (
             <View
@@ -314,9 +318,9 @@ export default function AdminDashboardScreen() {
         </View>
 
         {/* Recent Courses */}
-        <View className="px-6 py-4">
+        <View className="px-6 md:px-12 py-4 md:py-6">
           <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-gray-900 text-xl font-bold">Recent Courses</Text>
+            <Text className="text-gray-900 text-xl md:text-2xl font-bold">Recent Courses</Text>
             <Pressable>
               <Text className="text-purple-600 font-semibold">View All</Text>
             </Pressable>
@@ -360,7 +364,7 @@ export default function AdminDashboardScreen() {
 
         {/* Empty State */}
         {stats.totalUsers === 0 && (
-          <View className="px-6 py-12 items-center">
+          <View className="px-6 md:px-12 py-12 items-center">
             <Ionicons name="cube-outline" size={64} color="#D1D5DB" />
             <Text className="text-gray-900 text-lg font-semibold mt-4">
               No Data Yet
@@ -370,6 +374,7 @@ export default function AdminDashboardScreen() {
             </Text>
           </View>
         )}
+        </WebContainer>
       </ScrollView>
     </View>
   );

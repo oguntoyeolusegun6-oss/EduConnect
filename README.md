@@ -2,6 +2,14 @@
 
 A complete learning management system (LMS) built with React Native and Expo that connects teachers with students for online learning. Each teacher gets their own unique invite code, and students can only access courses from their assigned teacher.
 
+**✨ Now with Web Support!** Access EduConnect from any laptop or desktop browser with a fully responsive web interface.
+
+## Platform Support
+
+- 📱 **iOS**: Native mobile experience
+- 🤖 **Android**: Native mobile experience
+- 💻 **Web**: Responsive web interface for laptops and desktops
+
 ## Key Features
 
 ### 🎓 Unique Teacher Invite System
@@ -131,9 +139,11 @@ Server should run on: `http://192.168.1.205:3000`
 
 - **Frontend**: React Native 0.76.7
 - **Framework**: Expo SDK 53
+- **Platforms**: iOS, Android, Web (responsive)
 - **Navigation**: React Navigation v7 (Native Stack & Bottom Tabs)
 - **State Management**: Zustand with AsyncStorage persistence
-- **Styling**: NativeWind (TailwindCSS for React Native)
+- **Styling**: NativeWind (TailwindCSS for React Native) with responsive breakpoints
+- **Web Runtime**: react-native-web for cross-platform compatibility
 - **Icons**: Expo Vector Icons (Ionicons)
 - **TypeScript**: Fully typed codebase
 - **Backend**: Node.js + Express REST API
@@ -244,8 +254,13 @@ The app uses Zustand with AsyncStorage persistence to maintain:
 # Install dependencies
 bun install
 
-# Start development server
+# Start development server (mobile)
 bun start
+
+# Start for specific platform
+bun run ios       # Run on iOS simulator
+bun run android   # Run on Android emulator
+bun run web       # Run in web browser
 
 # Type checking
 bun run typecheck
@@ -253,6 +268,26 @@ bun run typecheck
 # Linting
 bun run lint
 ```
+
+### Running on Web
+
+To run EduConnect on web:
+
+```bash
+bun run web
+```
+
+This will start the development server and open the app in your default browser at `http://localhost:8081`.
+
+**Web Features:**
+- ✅ Fully responsive design with breakpoints (sm, md, lg, xl, 2xl)
+- ✅ Optimized layouts for desktop screens
+- ✅ All features available on mobile work on web
+- ✅ Admin dashboard with full-width layouts
+- ✅ Teacher and student dashboards adapted for larger screens
+- ✅ Touch-friendly buttons and controls
+
+**Note:** Some native features (camera, file uploads) may have limited functionality on web. The app primarily targets mobile but provides a complete administrative and browsing experience on web.
 
 ## Notes
 

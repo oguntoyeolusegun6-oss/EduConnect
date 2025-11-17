@@ -31,6 +31,13 @@ module.exports = {
         "8xl": "72px",
         "9xl": "80px",
       },
+      screens: {
+        sm: "640px",
+        md: "768px",
+        lg: "1024px",
+        xl: "1280px",
+        "2xl": "1536px",
+      },
     },
   },
   darkMode: "class",
