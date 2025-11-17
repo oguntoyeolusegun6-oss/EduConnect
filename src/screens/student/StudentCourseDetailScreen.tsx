@@ -27,8 +27,10 @@ export default function StudentCourseDetailScreen() {
     );
   }
 
-  const openUrl = (url: string) => {
-    Linking.openURL(url).catch((err) => console.error("Failed to open URL:", err));
+  const openMaterial = (material: any) => {
+    // Handle uploaded files or URLs
+    const urlToOpen = material.fileUri || material.url;
+    Linking.openURL(urlToOpen).catch((err) => console.error("Failed to open material:", err));
   };
 
   const getIcon = (type: string) => {
@@ -87,7 +89,7 @@ export default function StudentCourseDetailScreen() {
                   {new Date(meeting.scheduledDate || 0).toLocaleDateString()}
                 </Text>
 
-                <Pressable onPress={() => openUrl(meeting.meetingUrl)} className="mt-3">
+                <Pressable onPress={() => Linking.openURL(meeting.meetingUrl)} className="mt-3">
                   <View className="bg-purple-600 p-3 rounded-xl flex-row items-center justify-center">
                     <Ionicons name="videocam" size={20} color="white" />
                     <Text className="text-white font-bold ml-2">Join Meeting</Text>
@@ -95,7 +97,7 @@ export default function StudentCourseDetailScreen() {
                 </Pressable>
 
                 {meeting.recordingUrl && (
-                  <Pressable onPress={() => openUrl(meeting.recordingUrl!)} className="mt-2">
+                  <Pressable onPress={() => Linking.openURL(meeting.recordingUrl!)} className="mt-2">
                     <View className="bg-green-50 p-3 rounded-xl flex-row items-center justify-center border border-green-200">
                       <Ionicons name="play-circle" size={20} color="#059669" />
                       <Text className="text-green-700 font-bold ml-2">Watch Recording</Text>
@@ -117,7 +119,7 @@ export default function StudentCourseDetailScreen() {
             </View>
           ) : (
             visibleMaterials.map((material) => (
-              <Pressable key={material.id} onPress={() => openUrl(material.url)}>
+              <Pressable key={material.id} onPress={() => openMaterial(material)}>
                 <View className="bg-white p-5 rounded-2xl mb-3 flex-row items-start">
                   <View className="bg-purple-100 p-3 rounded-xl mr-4">
                     <Ionicons name={getIcon(material.type)} size={24} color="#7C3AED" />
