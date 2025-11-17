@@ -153,6 +153,18 @@ export default function OnboardingScreen() {
         }, 500);
       }
     } else {
+      // Check if admin access code (special code for app owner)
+      if (email.toLowerCase() === "admin@educonnect.com" || teacherCode === "ADMIN") {
+        // Create admin account
+        setUser({
+          id: `user_${Date.now()}`,
+          name,
+          email,
+          role: "admin",
+        });
+        return;
+      }
+
       // Create teacher with unique code
       const newTeacherCode = generateTeacherCode();
       setUser({

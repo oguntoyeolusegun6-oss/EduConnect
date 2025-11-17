@@ -95,6 +95,11 @@ export const enrollmentService = {
     return response.data;
   },
 
+  getAll: async () => {
+    const response = await api.get('/enrollments');
+    return response.data;
+  },
+
   getByStudentId: async (studentId: string) => {
     const response = await api.get(`/enrollments/student/${studentId}`);
     return response.data;

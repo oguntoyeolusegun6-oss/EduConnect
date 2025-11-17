@@ -20,6 +20,22 @@ exports.createEnrollment = async (req, res) => {
   }
 };
 
+// Get all enrollments
+exports.getAllEnrollments = async (req, res) => {
+  try {
+    const [rows] = await db.query(
+      `SELECT e.*, u.name as student_name, u.email as student_email, c.title as course_title
+       FROM enrollments e
+       INNER JOIN users u ON e.student_id = u.id
+       INNER JOIN courses c ON e.course_id = c.id
+       ORDER BY e.enrolled_at DESC`
+    );
+    res.json(rows);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
 // Get enrollments by student ID
 exports.getEnrollmentsByStudent = async (req, res) => {
   try {
