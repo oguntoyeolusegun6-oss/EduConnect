@@ -5,7 +5,7 @@ import axios from 'axios';
 // - If testing on physical device: Use your computer's IP address (e.g., 'http://192.168.1.100:3000')
 // - If testing on emulator: Use 'http://10.0.2.2:3000' for Android or 'http://localhost:3000' for iOS
 export const API_BASE_URL = __DEV__
-  ? 'http://192.168.1.100:3000/api' // Change this to your computer's IP address
+  ? 'http://192.168.1.205:3000/api' // Your Windows laptop IP address
   : 'https://your-production-api.com/api';
 
 export const api = axios.create({
