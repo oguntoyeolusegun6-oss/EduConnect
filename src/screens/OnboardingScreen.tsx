@@ -1,0 +1,149 @@
+import React, { useState } from "react";
+import { View, Text, Pressable, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { useAppStore } from "../state/appStore";
+import { UserRole } from "../types";
+
+export default function OnboardingScreen() {
+  const insets = useSafeAreaInsets();
+  const [selectedRole, setSelectedRole] = useState<UserRole>(null);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const setUser = useAppStore((s) => s.setUser);
+
+  const handleContinue = () => {
+    if (!selectedRole || !name || !email) return;
+
+    setUser({
+      id: `user_${Date.now()}`,
+      name,
+      email,
+      role: selectedRole,
+    });
+  };
+
+  return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      className="flex-1"
+    >
+      <LinearGradient
+        colors={["#7C3AED", "#EC4899"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ flex: 1 }}
+      >
+        <View style={{ flex: 1, paddingTop: insets.top + 20, paddingBottom: insets.bottom }}>
+          <View className="flex-1 px-6">
+            {/* Header */}
+            <View className="items-center mb-12">
+              <Ionicons name="school" size={64} color="white" />
+              <Text className="text-white text-4xl font-bold mt-4">EduConnect</Text>
+              <Text className="text-white/80 text-lg mt-2">Learn, Teach, Connect</Text>
+            </View>
+
+            {/* Role Selection */}
+            <View className="mb-8">
+              <Text className="text-white text-xl font-semibold mb-4">I am a...</Text>
+
+              <Pressable
+                onPress={() => setSelectedRole("teacher")}
+                className="mb-4"
+              >
+                <View className={`p-6 rounded-2xl ${selectedRole === "teacher" ? "bg-white" : "bg-white/20"}`}>
+                  <View className="flex-row items-center">
+                    <Ionicons
+                      name="briefcase"
+                      size={32}
+                      color={selectedRole === "teacher" ? "#7C3AED" : "white"}
+                    />
+                    <View className="ml-4 flex-1">
+                      <Text className={`text-xl font-bold ${selectedRole === "teacher" ? "text-gray-900" : "text-white"}`}>
+                        Teacher
+                      </Text>
+                      <Text className={`text-sm ${selectedRole === "teacher" ? "text-gray-600" : "text-white/80"}`}>
+                        Create and manage courses
+                      </Text>
+                    </View>
+                    {selectedRole === "teacher" && (
+                      <Ionicons name="checkmark-circle" size={28} color="#7C3AED" />
+                    )}
+                  </View>
+                </View>
+              </Pressable>
+
+              <Pressable
+                onPress={() => setSelectedRole("student")}
+              >
+                <View className={`p-6 rounded-2xl ${selectedRole === "student" ? "bg-white" : "bg-white/20"}`}>
+                  <View className="flex-row items-center">
+                    <Ionicons
+                      name="person"
+                      size={32}
+                      color={selectedRole === "student" ? "#7C3AED" : "white"}
+                    />
+                    <View className="ml-4 flex-1">
+                      <Text className={`text-xl font-bold ${selectedRole === "student" ? "text-gray-900" : "text-white"}`}>
+                        Student
+                      </Text>
+                      <Text className={`text-sm ${selectedRole === "student" ? "text-gray-600" : "text-white/80"}`}>
+                        Browse and enroll in courses
+                      </Text>
+                    </View>
+                    {selectedRole === "student" && (
+                      <Ionicons name="checkmark-circle" size={28} color="#7C3AED" />
+                    )}
+                  </View>
+                </View>
+              </Pressable>
+            </View>
+
+            {/* User Info */}
+            {selectedRole && (
+              <View className="mb-6">
+                <Text className="text-white text-lg font-semibold mb-3">Your Information</Text>
+
+                <View className="bg-white/20 rounded-xl p-4 mb-3">
+                  <TextInput
+                    placeholder="Full Name"
+                    placeholderTextColor="rgba(255,255,255,0.6)"
+                    value={name}
+                    onChangeText={setName}
+                    className="text-white text-base"
+                  />
+                </View>
+
+                <View className="bg-white/20 rounded-xl p-4">
+                  <TextInput
+                    placeholder="Email Address"
+                    placeholderTextColor="rgba(255,255,255,0.6)"
+                    value={email}
+                    onChangeText={setEmail}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    className="text-white text-base"
+                  />
+                </View>
+              </View>
+            )}
+
+            {/* Continue Button */}
+            <Pressable
+              onPress={handleContinue}
+              disabled={!selectedRole || !name || !email}
+              className="mt-auto"
+            >
+              <View className={`p-5 rounded-2xl ${selectedRole && name && email ? "bg-white" : "bg-white/30"}`}>
+                <Text className={`text-center text-lg font-bold ${selectedRole && name && email ? "text-purple-600" : "text-white/50"}`}>
+                  Get Started
+                </Text>
+              </View>
+            </Pressable>
+          </View>
+        </View>
+      </LinearGradient>
+    </KeyboardAvoidingView>
+  );
+}

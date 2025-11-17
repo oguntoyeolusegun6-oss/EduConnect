@@ -1,0 +1,153 @@
+import React from "react";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { Ionicons } from "@expo/vector-icons";
+
+// Screens
+import OnboardingScreen from "../screens/OnboardingScreen";
+import TeacherCoursesScreen from "../screens/teacher/TeacherCoursesScreen";
+import CreateCourseScreen from "../screens/teacher/CreateCourseScreen";
+import CourseDetailScreen from "../screens/teacher/CourseDetailScreen";
+import ManageMaterialsScreen from "../screens/teacher/ManageMaterialsScreen";
+import ManageMeetingsScreen from "../screens/teacher/ManageMeetingsScreen";
+import StudentCoursesScreen from "../screens/student/StudentCoursesScreen";
+import BrowseCoursesScreen from "../screens/student/BrowseCoursesScreen";
+import StudentCourseDetailScreen from "../screens/student/StudentCourseDetailScreen";
+import EnrollmentScreen from "../screens/student/EnrollmentScreen";
+import { useAppStore } from "../state/appStore";
+
+export type RootStackParamList = {
+  Onboarding: undefined;
+  TeacherTabs: undefined;
+  StudentTabs: undefined;
+  CreateCourse: undefined;
+  CourseDetail: { courseId: string };
+  ManageMaterials: { courseId: string };
+  ManageMeetings: { courseId: string };
+  StudentCourseDetail: { courseId: string };
+  Enrollment: { courseId: string };
+};
+
+export type TeacherTabParamList = {
+  MyCourses: undefined;
+};
+
+export type StudentTabParamList = {
+  Browse: undefined;
+  MyCourses: undefined;
+};
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+const TeacherTab = createBottomTabNavigator<TeacherTabParamList>();
+const StudentTab = createBottomTabNavigator<StudentTabParamList>();
+
+function TeacherTabs() {
+  return (
+    <TeacherTab.Navigator
+      screenOptions={{
+        tabBarActiveTintColor: "#7C3AED",
+        tabBarInactiveTintColor: "#9CA3AF",
+        headerShown: false,
+      }}
+    >
+      <TeacherTab.Screen
+        name="MyCourses"
+        component={TeacherCoursesScreen}
+        options={{
+          tabBarLabel: "My Courses",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="book" size={size} color={color} />
+          ),
+        }}
+      />
+    </TeacherTab.Navigator>
+  );
+}
+
+function StudentTabs() {
+  return (
+    <StudentTab.Navigator
+      screenOptions={{
+        tabBarActiveTintColor: "#7C3AED",
+        tabBarInactiveTintColor: "#9CA3AF",
+        headerShown: false,
+      }}
+    >
+      <StudentTab.Screen
+        name="Browse"
+        component={BrowseCoursesScreen}
+        options={{
+          tabBarLabel: "Browse",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="search" size={size} color={color} />
+          ),
+        }}
+      />
+      <StudentTab.Screen
+        name="MyCourses"
+        component={StudentCoursesScreen}
+        options={{
+          tabBarLabel: "My Courses",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="library" size={size} color={color} />
+          ),
+        }}
+      />
+    </StudentTab.Navigator>
+  );
+}
+
+export default function RootNavigator() {
+  const user = useAppStore((s) => s.user);
+
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        animation: "fade",
+      }}
+    >
+      {!user?.role ? (
+        <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+      ) : user.role === "teacher" ? (
+        <>
+          <Stack.Screen name="TeacherTabs" component={TeacherTabs} />
+          <Stack.Screen
+            name="CreateCourse"
+            component={CreateCourseScreen}
+            options={{ presentation: "modal", headerShown: true, title: "Create Course" }}
+          />
+          <Stack.Screen
+            name="CourseDetail"
+            component={CourseDetailScreen}
+            options={{ headerShown: true, title: "Course Details" }}
+          />
+          <Stack.Screen
+            name="ManageMaterials"
+            component={ManageMaterialsScreen}
+            options={{ headerShown: true, title: "Materials" }}
+          />
+          <Stack.Screen
+            name="ManageMeetings"
+            component={ManageMeetingsScreen}
+            options={{ headerShown: true, title: "Meetings" }}
+          />
+        </>
+      ) : (
+        <>
+          <Stack.Screen name="StudentTabs" component={StudentTabs} />
+          <Stack.Screen
+            name="StudentCourseDetail"
+            component={StudentCourseDetailScreen}
+            options={{ headerShown: true, title: "Course" }}
+          />
+          <Stack.Screen
+            name="Enrollment"
+            component={EnrollmentScreen}
+            options={{ presentation: "modal", headerShown: true, title: "Enroll" }}
+          />
+        </>
+      )}
+    </Stack.Navigator>
+  );
+}
