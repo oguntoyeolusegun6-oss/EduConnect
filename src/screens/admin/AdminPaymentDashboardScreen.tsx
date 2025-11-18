@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/RootNavigator";
-import { courseService } from "../../services/database-service";
+import { useAppStore } from "../../state/appStore";
 import WebContainer from "../../components/WebContainer";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -28,117 +28,73 @@ export default function AdminPaymentDashboardScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();
 
-  const [stats, setStats] = useState<PaymentStats>({
-    totalRevenue: 0,
-    paidCourses: 0,
-    unpaidCourses: 0,
-    courses: [],
-  });
+  // Get courses from local state
+  const courses = useAppStore((s) => s.courses);
+  const updateCourse = useAppStore((s) => s.updateCourse);
 
   const [refreshing, setRefreshing] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchPaymentData = async () => {
-    try {
-      setError(null);
-
-      const coursesResponse = await courseService.getAll();
-      const courses = coursesResponse.data || coursesResponse || [];
-
-      // Calculate payment stats
-      let totalRevenue = 0;
-      let paidCount = 0;
-      let unpaidCount = 0;
-
-      courses.forEach((course: any) => {
-        if (course.platform_fee_status === "paid") {
-          totalRevenue += parseFloat(course.platform_fee || 0);
-          paidCount++;
-        } else {
-          unpaidCount++;
-        }
-      });
-
-      // Sort by created date
-      const sortedCourses = courses.sort(
-        (a: any, b: any) => (b.created_at || 0) - (a.created_at || 0)
-      );
-
-      setStats({
-        totalRevenue,
-        paidCourses: paidCount,
-        unpaidCourses: unpaidCount,
-        courses: sortedCourses,
-      });
-
-      setLoading(false);
-    } catch (error: any) {
-      setError(error?.message || "Cannot load payment data");
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchPaymentData();
-  }, []);
-
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await fetchPaymentData();
-    setRefreshing(false);
-  };
-
-  const markAsPaid = async (courseId: string) => {
-    // In production, this would update the backend
-    const updatedCourses = stats.courses.map((c) =>
-      c.id === courseId
-        ? {
-            ...c,
-            platform_fee_status: "paid",
-            platform_fee_paid_at: Date.now(),
-          }
-        : c
-    );
-
-    // Recalculate stats
+  const calculateStats = (): PaymentStats => {
     let totalRevenue = 0;
     let paidCount = 0;
     let unpaidCount = 0;
 
-    updatedCourses.forEach((course: any) => {
-      if (course.platform_fee_status === "paid") {
-        totalRevenue += parseFloat(course.platform_fee || 0);
+    courses.forEach((course) => {
+      if (course.platformFeeStatus === "paid") {
+        totalRevenue += course.platformFee || 0;
         paidCount++;
       } else {
         unpaidCount++;
       }
     });
 
-    setStats({
+    // Sort by created date
+    const sortedCourses = [...courses].sort(
+      (a, b) => (b.createdAt || 0) - (a.createdAt || 0)
+    );
+
+    return {
       totalRevenue,
       paidCourses: paidCount,
       unpaidCourses: unpaidCount,
-      courses: updatedCourses,
+      courses: sortedCourses,
+    };
+  };
+
+  const [stats, setStats] = useState<PaymentStats>(calculateStats());
+
+  useEffect(() => {
+    setStats(calculateStats());
+  }, [courses]);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    setStats(calculateStats());
+    setRefreshing(false);
+  };
+
+  const markAsPaid = (courseId: string) => {
+    updateCourse(courseId, {
+      platformFeeStatus: "paid",
+      platformFeePaidAt: Date.now(),
     });
   };
 
-  const formatDate = (timestamp: number) => {
+  const markAsUnpaid = (courseId: string) => {
+    updateCourse(courseId, {
+      platformFeeStatus: "unpaid",
+      platformFeePaidAt: undefined,
+    });
+  };
+
+  const formatDate = (timestamp?: number) => {
+    if (!timestamp) return "N/A";
     return new Date(timestamp).toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
       year: "numeric",
     });
   };
-
-  if (loading) {
-    return (
-      <View className="flex-1 items-center justify-center bg-gray-50">
-        <Ionicons name="sync" size={48} color="#7C3AED" />
-        <Text className="text-gray-600 mt-4">Loading payments...</Text>
-      </View>
-    );
-  }
 
   return (
     <View className="flex-1 bg-gray-50" style={{ paddingTop: Platform.OS === "web" ? 0 : insets.top }}>
@@ -215,8 +171,8 @@ export default function AdminPaymentDashboardScreen() {
             </Text>
 
             {stats.courses.map((course: any) => {
-              const isPaid = course.platform_fee_status === "paid";
-              const fee = parseFloat(course.platform_fee || 0);
+              const isPaid = course.platformFeeStatus === "paid";
+              const fee = course.platformFee || 0;
 
               return (
                 <View
@@ -229,7 +185,7 @@ export default function AdminPaymentDashboardScreen() {
                         {course.title}
                       </Text>
                       <Text className="text-gray-600 text-sm mt-1">
-                        By {course.teacher_name}
+                        By {course.teacherName}
                       </Text>
                     </View>
                     <View
@@ -255,16 +211,26 @@ export default function AdminPaymentDashboardScreen() {
                       </Text>
                     </View>
                     <Text className="text-gray-500 text-xs">
-                      Created {formatDate(course.created_at)}
+                      Created {formatDate(course.createdAt)}
                     </Text>
                   </View>
 
                   {isPaid ? (
-                    <View className="bg-green-50 p-3 rounded-xl flex-row items-center">
-                      <Ionicons name="checkmark-circle" size={20} color="#059669" />
-                      <Text className="text-green-700 text-sm ml-2">
-                        Paid on {formatDate(course.platform_fee_paid_at || course.created_at)}
-                      </Text>
+                    <View className="space-y-2">
+                      <View className="bg-green-50 p-3 rounded-xl flex-row items-center">
+                        <Ionicons name="checkmark-circle" size={20} color="#059669" />
+                        <Text className="text-green-700 text-sm ml-2">
+                          Paid on {formatDate(course.platformFeePaidAt)}
+                        </Text>
+                      </View>
+                      <Pressable onPress={() => markAsUnpaid(course.id)}>
+                        <View className="bg-gray-100 py-3 px-4 rounded-xl flex-row items-center justify-center">
+                          <Ionicons name="close-circle-outline" size={20} color="#6B7280" />
+                          <Text className="text-gray-700 font-semibold ml-2">
+                            Mark as Unpaid
+                          </Text>
+                        </View>
+                      </Pressable>
                     </View>
                   ) : (
                     <Pressable onPress={() => markAsPaid(course.id)}>

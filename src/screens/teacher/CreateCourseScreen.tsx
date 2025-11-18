@@ -51,6 +51,8 @@ export default function CreateCourseScreen() {
       createdAt: Date.now(),
       enrolledStudents: [],
       courseCode: generateCourseCode(),
+      platformFee: 50.00, // Default platform fee
+      platformFeeStatus: "unpaid",
     };
 
     addCourse(newCourse);

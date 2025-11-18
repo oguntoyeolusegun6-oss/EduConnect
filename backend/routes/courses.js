@@ -9,7 +9,6 @@ router.get('/teacher/:teacherId', courseController.getCoursesByTeacher);
 router.get('/course-code/:code', courseController.getCourseByCourseCode);
 router.get('/:id/students', courseController.getEnrolledStudents);
 router.put('/:id', courseController.updateCourse);
-router.put('/:id/payment-status', courseController.updatePaymentStatus);
 router.delete('/:id', courseController.deleteCourse);
 
 module.exports = router;

@@ -3,12 +3,12 @@ const db = require('../config/database');
 // Create course
 exports.createCourse = async (req, res) => {
   try {
-    const { id, teacherId, teacherName, title, description, price, duration, thumbnail, courseCode, platformFee } = req.body;
+    const { id, teacherId, teacherName, title, description, price, duration, thumbnail, courseCode } = req.body;
     const now = Date.now();
 
     await db.query(
-      'INSERT INTO courses (id, teacher_id, teacher_name, title, description, price, duration, thumbnail, course_code, platform_fee, platform_fee_status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      [id, teacherId, teacherName, title, description, price, duration, thumbnail || null, courseCode, platformFee || 0, 'unpaid', now, now]
+      'INSERT INTO courses (id, teacher_id, teacher_name, title, description, price, duration, thumbnail, course_code, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [id, teacherId, teacherName, title, description, price, duration, thumbnail || null, courseCode, now, now]
     );
 
     res.status(201).json({
@@ -110,23 +110,6 @@ exports.deleteCourse = async (req, res) => {
   try {
     await db.query('DELETE FROM courses WHERE id = ?', [req.params.id]);
     res.json({ message: 'Course deleted successfully' });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-};
-
-// Update payment status
-exports.updatePaymentStatus = async (req, res) => {
-  try {
-    const { status } = req.body;
-    const now = Date.now();
-
-    await db.query(
-      'UPDATE courses SET platform_fee_status = ?, platform_fee_paid_at = ? WHERE id = ?',
-      [status, status === 'paid' ? now : null, req.params.id]
-    );
-
-    res.json({ message: 'Payment status updated successfully' });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
