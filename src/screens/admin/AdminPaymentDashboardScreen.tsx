@@ -65,6 +65,7 @@ export default function AdminPaymentDashboardScreen() {
 
   useEffect(() => {
     setStats(calculateStats());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [courses]);
 
   const onRefresh = async () => {
