@@ -1,5 +1,30 @@
-import { mediaDevices, RTCPeerConnection, RTCIceCandidate, RTCSessionDescription, MediaStream } from "react-native-webrtc";
-import { io, Socket } from "socket.io-client";
+import { Platform } from "react-native";
+
+// Lazy load WebRTC to avoid initialization errors on web
+let mediaDevices: any;
+let RTCPeerConnection: any;
+let RTCIceCandidate: any;
+let RTCSessionDescription: any;
+let io: any;
+
+// Define a type for MediaStream that works across platforms
+export type WebRTCMediaStream = any;
+
+// Only import WebRTC on native platforms
+if (Platform.OS !== "web") {
+  try {
+    const webrtc = require("react-native-webrtc");
+    mediaDevices = webrtc.mediaDevices;
+    RTCPeerConnection = webrtc.RTCPeerConnection;
+    RTCIceCandidate = webrtc.RTCIceCandidate;
+    RTCSessionDescription = webrtc.RTCSessionDescription;
+
+    const socketIO = require("socket.io-client");
+    io = socketIO.io;
+  } catch (error) {
+    console.warn("WebRTC not available:", error);
+  }
+}
 
 // Configuration for STUN/TURN servers
 const configuration = {
@@ -10,16 +35,16 @@ const configuration = {
 };
 
 export class WebRTCService {
-  private peerConnection: RTCPeerConnection | null = null;
-  private socket: Socket | null = null;
-  private localStream: MediaStream | null = null;
-  private remoteStream: MediaStream | null = null;
+  private peerConnection: any = null;
+  private socket: any = null;
+  private localStream: WebRTCMediaStream | null = null;
+  private remoteStream: WebRTCMediaStream | null = null;
   private roomId: string | null = null;
   private isHost: boolean = false;
 
   // Callbacks
-  public onLocalStream?: (stream: MediaStream) => void;
-  public onRemoteStream?: (stream: MediaStream) => void;
+  public onLocalStream?: (stream: WebRTCMediaStream) => void;
+  public onRemoteStream?: (stream: WebRTCMediaStream) => void;
   public onConnectionStateChange?: (state: string) => void;
   public onError?: (error: Error) => void;
 
@@ -60,7 +85,7 @@ export class WebRTCService {
 
     // Add local stream tracks to peer connection
     if (this.localStream) {
-      this.localStream.getTracks().forEach((track) => {
+      this.localStream.getTracks().forEach((track: any) => {
         this.peerConnection?.addTrack(track, this.localStream!);
       });
     }
@@ -184,7 +209,7 @@ export class WebRTCService {
   async endCall() {
     // Stop all tracks
     if (this.localStream) {
-      this.localStream.getTracks().forEach((track) => track.stop());
+      this.localStream.getTracks().forEach((track: any) => track.stop());
       this.localStream = null;
     }
 

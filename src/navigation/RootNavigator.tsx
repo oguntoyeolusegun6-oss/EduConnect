@@ -2,6 +2,7 @@ import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
+import { View, Text, Platform } from "react-native";
 
 // Screens
 import OnboardingScreen from "../screens/OnboardingScreen";
@@ -11,7 +12,6 @@ import CourseDetailScreen from "../screens/teacher/CourseDetailScreen";
 import ManageMaterialsScreen from "../screens/teacher/ManageMaterialsScreen";
 import ManageMeetingsScreen from "../screens/teacher/ManageMeetingsScreen";
 import FileLibraryScreen from "../screens/teacher/FileLibraryScreen";
-import VideoCallScreen from "../screens/teacher/VideoCallScreen";
 import StudentCoursesScreen from "../screens/student/StudentCoursesScreen";
 import BrowseCoursesScreen from "../screens/student/BrowseCoursesScreen";
 import StudentCourseDetailScreen from "../screens/student/StudentCourseDetailScreen";
@@ -21,6 +21,30 @@ import AdminLoginScreen from "../screens/admin/AdminLoginScreen";
 import AdminPaymentDashboardScreen from "../screens/admin/AdminPaymentDashboardScreen";
 import AdminPaymentSettingsScreen from "../screens/admin/AdminPaymentSettingsScreen";
 import { useAppStore } from "../state/appStore";
+
+// Conditionally import VideoCallScreen only on iOS/Android
+// Temporarily disabled to fix WebRTC initialization error
+let VideoCallScreen: any;
+const WebPlaceholder = () => (
+  <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#1F2937" }}>
+    <Ionicons name="videocam-off" size={64} color="#9CA3AF" />
+    <Text style={{ color: "#E5E7EB", fontSize: 18, fontWeight: "600", marginTop: 16 }}>
+      Video Calling Temporarily Unavailable
+    </Text>
+    <Text style={{ color: "#9CA3AF", fontSize: 14, marginTop: 8, textAlign: "center", paddingHorizontal: 40 }}>
+      WebRTC video calling is being configured. Use meeting links for now.
+    </Text>
+  </View>
+);
+WebPlaceholder.displayName = "VideoCallPlaceholder";
+VideoCallScreen = WebPlaceholder;
+
+// Uncomment when WebRTC is properly configured:
+// if (Platform.OS !== "web") {
+//   VideoCallScreen = require("../screens/teacher/VideoCallScreen").default;
+// } else {
+//   VideoCallScreen = WebPlaceholder;
+// }
 
 export type RootStackParamList = {
   Onboarding: { teacherCode?: string; courseId?: string } | undefined;

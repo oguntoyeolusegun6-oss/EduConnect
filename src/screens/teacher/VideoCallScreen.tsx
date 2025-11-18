@@ -2,11 +2,20 @@ import React, { useState, useEffect, useRef } from "react";
 import { View, Text, Pressable, Alert, Platform } from "react-native";
 import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
-import { RTCView } from "react-native-webrtc";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { WebRTCService } from "../../services/webrtc-service";
+import { WebRTCService, WebRTCMediaStream } from "../../services/webrtc-service";
 import { RootStackParamList } from "../../navigation/RootNavigator";
-import { MediaStream } from "react-native-webrtc";
+
+// Conditionally import RTCView only on native platforms
+let RTCView: any;
+if (Platform.OS !== "web") {
+  try {
+    const webrtc = require("react-native-webrtc");
+    RTCView = webrtc.RTCView;
+  } catch (error) {
+    console.warn("RTCView not available");
+  }
+}
 
 type RouteProps = RouteProp<RootStackParamList, "VideoCall">;
 
@@ -15,8 +24,8 @@ export default function VideoCallScreen() {
   const navigation = useNavigation();
   const { meetingId, isHost } = route.params;
 
-  const [localStream, setLocalStream] = useState<MediaStream | null>(null);
-  const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
+  const [localStream, setLocalStream] = useState<WebRTCMediaStream | null>(null);
+  const [remoteStream, setRemoteStream] = useState<WebRTCMediaStream | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(false);
   const [connectionState, setConnectionState] = useState("connecting");
