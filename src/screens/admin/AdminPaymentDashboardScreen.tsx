@@ -6,6 +6,8 @@ import {
   Pressable,
   RefreshControl,
   Platform,
+  Clipboard,
+  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -95,6 +97,11 @@ export default function AdminPaymentDashboardScreen() {
       day: "numeric",
       year: "numeric",
     });
+  };
+
+  const copyToClipboard = (text: string, label: string) => {
+    Clipboard.setString(text);
+    Alert.alert("Copied!", `${label} copied to clipboard`);
   };
 
   return (
@@ -215,6 +222,19 @@ export default function AdminPaymentDashboardScreen() {
                       Created {formatDate(course.createdAt)}
                     </Text>
                   </View>
+
+                  {/* Course Code - Copyable */}
+                  {course.courseCode && (
+                    <Pressable onPress={() => copyToClipboard(course.courseCode!, "Course code")}>
+                      <View className="mb-3 px-3 py-2 rounded-lg bg-blue-50 self-start flex-row items-center">
+                        <Ionicons name="key-outline" size={14} color="#2563EB" />
+                        <Text className="text-blue-700 text-xs font-semibold ml-1.5 mr-1">
+                          Code: {course.courseCode}
+                        </Text>
+                        <Ionicons name="copy-outline" size={12} color="#2563EB" />
+                      </View>
+                    </Pressable>
+                  )}
 
                   {isPaid ? (
                     <View className="space-y-2">

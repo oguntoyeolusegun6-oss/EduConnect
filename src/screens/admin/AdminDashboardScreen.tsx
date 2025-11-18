@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, ScrollView, Pressable, RefreshControl, Platform } from "react-native";
+import { View, Text, ScrollView, Pressable, RefreshControl, Platform, Clipboard, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -73,6 +73,11 @@ export default function AdminDashboardScreen() {
       day: "numeric",
       year: "numeric",
     });
+  };
+
+  const copyToClipboard = (text: string, label: string) => {
+    Clipboard.setString(text);
+    Alert.alert("Copied!", `${label} copied to clipboard`);
   };
 
   return (
@@ -198,11 +203,14 @@ export default function AdminDashboardScreen() {
                       </Text>
                     </View>
                     {user.teacherCode && (
-                      <View className="ml-2 px-2 py-1 rounded bg-gray-100">
-                        <Text className="text-xs font-semibold text-gray-700">
-                          Code: {user.teacherCode}
-                        </Text>
-                      </View>
+                      <Pressable onPress={() => copyToClipboard(user.teacherCode!, "Teacher code")}>
+                        <View className="ml-2 px-2 py-1 rounded bg-gray-100 flex-row items-center">
+                          <Text className="text-xs font-semibold text-gray-700 mr-1">
+                            Code: {user.teacherCode}
+                          </Text>
+                          <Ionicons name="copy-outline" size={12} color="#374151" />
+                        </View>
+                      </Pressable>
                     )}
                   </View>
                 </View>
@@ -246,11 +254,14 @@ export default function AdminDashboardScreen() {
                 </View>
               </View>
               {course.courseCode && (
-                <View className="mt-2 px-2 py-1 rounded bg-green-100 self-start">
-                  <Text className="text-xs font-semibold text-green-700">
-                    Code: {course.courseCode}
-                  </Text>
-                </View>
+                <Pressable onPress={() => copyToClipboard(course.courseCode!, "Course code")}>
+                  <View className="mt-2 px-2 py-1 rounded bg-green-100 self-start flex-row items-center">
+                    <Text className="text-xs font-semibold text-green-700 mr-1">
+                      Code: {course.courseCode}
+                    </Text>
+                    <Ionicons name="copy-outline" size={12} color="#15803d" />
+                  </View>
+                </Pressable>
               )}
             </View>
           ))}
