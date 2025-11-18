@@ -4,9 +4,11 @@ A complete learning management system (LMS) built with React Native and Expo tha
 
 **✨ Now with Web Support!** Access EduConnect from any laptop or desktop browser with a fully responsive web interface.
 
+**📱 Ready for App Store!** Configured for iOS App Store submission. See APP_STORE_PUBLISHING_GUIDE.md for detailed instructions.
+
 ## Platform Support
 
-- 📱 **iOS**: Native mobile experience
+- 📱 **iOS**: Native mobile experience (App Store ready)
 - 🤖 **Android**: Native mobile experience
 - 💻 **Web**: Responsive web interface for laptops and desktops
 
