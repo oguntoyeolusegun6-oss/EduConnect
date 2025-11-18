@@ -28,6 +28,7 @@ export default function OnboardingScreen() {
   const [teacherCode, setTeacherCode] = useState("");
   const [courseCode, setCourseCode] = useState("");
   const [registrationMode, setRegistrationMode] = useState<"teacher" | "course">("teacher");
+  const [logoTapCount, setLogoTapCount] = useState(0);
   const setUser = useAppStore((s) => s.setUser);
   const findTeacherByCode = useAppStore((s) => s.findTeacherByCode);
   const findCourseByCode = useAppStore((s) => s.findCourseByCode);
@@ -42,6 +43,20 @@ export default function OnboardingScreen() {
       setSelectedRole("student");
     }
   }, [route.params]);
+
+  // Hidden admin access - tap logo 5 times
+  const handleLogoTap = () => {
+    const newCount = logoTapCount + 1;
+    setLogoTapCount(newCount);
+
+    if (newCount === 5) {
+      setLogoTapCount(0);
+      navigation.navigate("AdminLogin");
+    }
+
+    // Reset counter after 3 seconds
+    setTimeout(() => setLogoTapCount(0), 3000);
+  };
 
   const handleContinue = () => {
     if (!selectedRole || !name || !email) {
@@ -188,7 +203,9 @@ export default function OnboardingScreen() {
             <View className="flex-1 px-6 md:px-12 lg:px-20">
               {/* Header */}
               <View className="items-center mb-8 md:mb-12">
-                <Ionicons name="school" size={Platform.OS === "web" ? 80 : 64} color="white" />
+                <Pressable onPress={handleLogoTap}>
+                  <Ionicons name="school" size={Platform.OS === "web" ? 80 : 64} color="white" />
+                </Pressable>
                 <Text className="text-white text-4xl md:text-6xl font-bold mt-4">EduConnect</Text>
                 <Text className="text-white/80 text-lg md:text-2xl mt-2">Learn, Teach, Connect</Text>
               </View>
