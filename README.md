@@ -73,7 +73,8 @@ A complete learning management system (LMS) built with React Native and Expo tha
 - **My Courses**: Track all enrolled courses in one place
 
 ### 🔐 Admin Dashboard (Application Owner)
-- **Full System Visibility**: Monitor entire platform activity
+- **Hidden Access**: Secure admin login accessible by tapping the school icon 5 times on the onboarding screen
+- **Full System Visibility**: Monitor entire platform activity with enhanced UI
 - **User Management**: View all teachers, students, and admin accounts
 - **Course Analytics**: Track all courses across all teachers
 - **Enrollment Tracking**: Monitor student enrollments platform-wide
@@ -81,10 +82,11 @@ A complete learning management system (LMS) built with React Native and Expo tha
 - **Revenue Dashboard**: View total platform revenue and payment status for all courses
 - **Payment Settings**: Configure default platform fee amount (USD) for teacher courses
 - **Dedicated Login**: Secure admin access with email/password authentication
-- **Real-time Statistics**: Overview cards with total users, teachers, students, courses
-- **Recent Activity**: View recent user registrations and course creations
-- **Database Integration**: Connected to MySQL database for persistent data storage
-- **Pull to Refresh**: Live data updates from backend server
+- **Real-time Statistics**: Large, visible stat cards with gradient header
+- **Recent Activity**: View recent user registrations and course creations with improved spacing
+- **Copyable Codes**: Tap any teacher code or course code to copy to clipboard
+- **Modern UI**: Enhanced visibility with better contrast, larger fonts, and improved button sizes
+- **Pull to Refresh**: Live data updates from local storage
 
 ## How It Works
 
