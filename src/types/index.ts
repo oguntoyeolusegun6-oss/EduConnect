@@ -21,6 +21,10 @@ export interface Course {
   createdAt: number;
   enrolledStudents: string[]; // student IDs
   courseCode?: string; // Unique 6-character registration code for each course
+  // Payment tracking for app owner charging teachers
+  platformFee?: number; // USD amount that teacher must pay to app owner per course
+  platformFeeStatus?: "unpaid" | "paid"; // Payment status
+  platformFeePaidAt?: number; // Timestamp when payment was made
 }
 
 export interface CourseMaterial {

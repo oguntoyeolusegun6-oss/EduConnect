@@ -75,6 +75,9 @@ A complete learning management system (LMS) built with React Native and Expo tha
 - **User Management**: View all teachers, students, and admin accounts
 - **Course Analytics**: Track all courses across all teachers
 - **Enrollment Tracking**: Monitor student enrollments platform-wide
+- **Payment Management**: Charge and track platform fees from teachers per course
+- **Revenue Dashboard**: View total platform revenue and payment status for all courses
+- **Payment Settings**: Configure default platform fee amount (USD) for teacher courses
 - **Dedicated Login**: Secure admin access with email/password authentication
 - **Real-time Statistics**: Overview cards with total users, teachers, students, courses
 - **Recent Activity**: View recent user registrations and course creations
@@ -103,7 +106,11 @@ A complete learning management system (LMS) built with React Native and Expo tha
 2. Login with admin credentials: `admin@educonnect.com` / `Liberty2025!`
 3. View platform-wide statistics and analytics
 4. Monitor all teachers, students, and courses
-5. Pull down to refresh data from MySQL database
+5. Access Payment Dashboard to track teacher course fees
+6. Configure platform fee settings (default fee amount per course)
+7. Mark teacher payments as paid once received
+8. View total platform revenue from all teacher courses
+9. Pull down to refresh data from MySQL database
 
 ## Database & Backend
 
@@ -115,7 +122,10 @@ A complete learning management system (LMS) built with React Native and Expo tha
 
 ### MySQL Database (`educonnect_db`)
 - **users** table: Teachers, students, admin accounts
-- **courses** table: All courses with teacher assignments
+- **courses** table: All courses with teacher assignments and payment tracking
+  - `platform_fee`: USD amount teacher pays to app owner per course
+  - `platform_fee_status`: Payment status (unpaid/paid)
+  - `platform_fee_paid_at`: Timestamp when payment was made
 - **enrollments** table: Student-course relationships
 - **materials** table: Course learning materials
 - **meetings** table: Live session links
@@ -182,7 +192,9 @@ src/
 │   │   └── EnrollmentScreen.tsx       # Payment & enrollment
 │   └── admin/
 │       ├── AdminLoginScreen.tsx       # Admin authentication
-│       └── AdminDashboardScreen.tsx   # Platform analytics & monitoring
+│       ├── AdminDashboardScreen.tsx   # Platform analytics & monitoring
+│       ├── AdminPaymentDashboardScreen.tsx # Payment tracking & management
+│       └── AdminPaymentSettingsScreen.tsx  # Configure platform fees
 ├── navigation/
 │   └── RootNavigator.tsx              # Navigation setup with role routing
 ├── state/
@@ -201,18 +213,20 @@ backend/
 │   └── database.js                    # MySQL connection pool
 ├── controllers/                       # Request handlers
 │   ├── userController.js
-│   ├── courseController.js
+│   ├── courseController.js            # Includes payment status updates
 │   ├── enrollmentController.js
 │   ├── materialController.js
 │   ├── meetingController.js
 │   └── libraryController.js
-└── routes/                            # API endpoints
-    ├── users.js
-    ├── courses.js
-    ├── enrollments.js
-    ├── materials.js
-    ├── meetings.js
-    └── library.js
+├── routes/                            # API endpoints
+│   ├── users.js
+│   ├── courses.js                     # Includes /payment-status endpoint
+│   ├── enrollments.js
+│   ├── materials.js
+│   ├── meetings.js
+│   └── library.js
+└── migrations/
+    └── add_payment_tracking.sql       # Database schema for payment features
 ```
 
 ## User Roles
@@ -225,6 +239,13 @@ Students can browse courses, enroll with payment, access materials, join live me
 
 ### Admin Role
 Application owners can monitor all platform activity, view all users and courses, and track system-wide analytics. Access via dedicated admin login screen.
+
+**Payment Management Features:**
+- Set default platform fee (USD) for teacher courses
+- Track total platform revenue from all teacher payments
+- View payment status for each course (paid/unpaid)
+- Mark teacher payments as paid when received
+- Monitor unpaid courses and outstanding payments
 
 ## State Management
 
@@ -252,7 +273,6 @@ The app uses Zustand with AsyncStorage persistence to maintain:
 
 ## Future Enhancements
 
-- Stripe payment integration
 - Real-time chat between teachers and students
 - Assignment submission system
 - Progress tracking and certificates
@@ -260,6 +280,9 @@ The app uses Zustand with AsyncStorage persistence to maintain:
 - Video player integration
 - Search and filter functionality
 - Course reviews and ratings
+- Automated payment processing with Stripe integration
+- Email notifications for payment reminders
+- Payment history export and reporting
 
 ## Development
 

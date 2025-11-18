@@ -18,6 +18,8 @@ import StudentCourseDetailScreen from "../screens/student/StudentCourseDetailScr
 import EnrollmentScreen from "../screens/student/EnrollmentScreen";
 import AdminDashboardScreen from "../screens/admin/AdminDashboardScreen";
 import AdminLoginScreen from "../screens/admin/AdminLoginScreen";
+import AdminPaymentDashboardScreen from "../screens/admin/AdminPaymentDashboardScreen";
+import AdminPaymentSettingsScreen from "../screens/admin/AdminPaymentSettingsScreen";
 import { useAppStore } from "../state/appStore";
 
 export type RootStackParamList = {
@@ -26,6 +28,8 @@ export type RootStackParamList = {
   StudentTabs: undefined;
   AdminDashboard: undefined;
   AdminLogin: undefined;
+  AdminPaymentDashboard: undefined;
+  AdminPaymentSettings: undefined;
   CreateCourse: undefined;
   CourseDetail: { courseId: string };
   ManageMaterials: { courseId: string };
@@ -136,7 +140,19 @@ export default function RootNavigator() {
           />
         </>
       ) : user.role === "admin" ? (
-        <Stack.Screen name="AdminDashboard" component={AdminDashboardScreen} />
+        <>
+          <Stack.Screen name="AdminDashboard" component={AdminDashboardScreen} />
+          <Stack.Screen
+            name="AdminPaymentDashboard"
+            component={AdminPaymentDashboardScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="AdminPaymentSettings"
+            component={AdminPaymentSettingsScreen}
+            options={{ headerShown: false }}
+          />
+        </>
       ) : user.role === "teacher" ? (
         <>
           <Stack.Screen name="TeacherTabs" component={TeacherTabs} />

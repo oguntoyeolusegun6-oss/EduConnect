@@ -2,9 +2,14 @@ import React, { useEffect, useState } from "react";
 import { View, Text, ScrollView, Pressable, RefreshControl, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../../navigation/RootNavigator";
 import { useAppStore } from "../../state/appStore";
 import { userService, courseService, enrollmentService } from "../../services/database-service";
 import WebContainer from "../../components/WebContainer";
+
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 interface DashboardStats {
   totalUsers: number;
@@ -18,6 +23,7 @@ interface DashboardStats {
 
 export default function AdminDashboardScreen() {
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation<NavigationProp>();
   const logout = useAppStore((s) => s.logout);
   const user = useAppStore((s) => s.user);
 
@@ -195,11 +201,18 @@ export default function AdminDashboardScreen() {
                 Welcome back, {user?.name || "Admin"}
               </Text>
             </View>
-            <Pressable onPress={logout}>
-              <View className="bg-white/20 p-3 rounded-full">
-                <Ionicons name="log-out-outline" size={24} color="white" />
-              </View>
-            </Pressable>
+            <View className="flex-row gap-2">
+              <Pressable onPress={() => navigation.navigate("AdminPaymentDashboard" as any)}>
+                <View className="bg-white/20 p-3 rounded-full">
+                  <Ionicons name="card-outline" size={24} color="white" />
+                </View>
+              </Pressable>
+              <Pressable onPress={logout}>
+                <View className="bg-white/20 p-3 rounded-full">
+                  <Ionicons name="log-out-outline" size={24} color="white" />
+                </View>
+              </Pressable>
+            </View>
           </View>
 
           {/* Stats Cards */}
