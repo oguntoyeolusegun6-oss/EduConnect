@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { View, Text, ScrollView, Pressable, RefreshControl, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -6,7 +6,6 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/RootNavigator";
 import { useAppStore } from "../../state/appStore";
-import { userService, courseService, enrollmentService } from "../../services/database-service";
 import WebContainer from "../../components/WebContainer";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -27,74 +26,45 @@ export default function AdminDashboardScreen() {
   const logout = useAppStore((s) => s.logout);
   const user = useAppStore((s) => s.user);
 
-  const [stats, setStats] = useState<DashboardStats>({
-    totalUsers: 0,
-    totalTeachers: 0,
-    totalStudents: 0,
-    totalCourses: 0,
-    totalEnrollments: 0,
-    recentUsers: [],
-    recentCourses: [],
-  });
+  // Get data from local state
+  const allUsers = useAppStore((s) => s.allUsers);
+  const courses = useAppStore((s) => s.courses);
+  const enrollments = useAppStore((s) => s.enrollments);
 
   const [refreshing, setRefreshing] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchDashboardData = async () => {
-    try {
-      setError(null);
+  const calculateStats = (): DashboardStats => {
+    const teachers = allUsers.filter((u) => u.role === "teacher");
+    const students = allUsers.filter((u) => u.role === "student");
 
-      // Fetch all users
-      const usersResponse = await userService.getAll();
-      const users = usersResponse.data || usersResponse || [];
+    // Sort by creation time (using ID timestamp)
+    const sortedUsers = [...allUsers].sort((a, b) => {
+      const aTime = parseInt(a.id.split("_")[1] || "0");
+      const bTime = parseInt(b.id.split("_")[1] || "0");
+      return bTime - aTime;
+    });
 
-      // Fetch all courses
-      const coursesResponse = await courseService.getAll();
-      const courses = coursesResponse.data || coursesResponse || [];
+    const sortedCourses = [...courses].sort(
+      (a, b) => (b.createdAt || 0) - (a.createdAt || 0)
+    );
 
-      // Fetch all enrollments
-      let enrollments = [];
-      try {
-        const enrollmentsResponse = await enrollmentService.getAll();
-        enrollments = enrollmentsResponse.data || enrollmentsResponse || [];
-      } catch (error) {
-        // Enrollments optional, skip if not available
-      }
-
-      // Calculate stats
-      const teachers = users.filter((u: any) => u.role === "teacher");
-      const students = users.filter((u: any) => u.role === "student");
-
-      // Sort by created_at and get recent
-      const sortedUsers = users.sort((a: any, b: any) => (b.created_at || 0) - (a.created_at || 0));
-      const sortedCourses = courses.sort((a: any, b: any) => (b.created_at || 0) - (a.created_at || 0));
-
-      setStats({
-        totalUsers: users.length,
-        totalTeachers: teachers.length,
-        totalStudents: students.length,
-        totalCourses: courses.length,
-        totalEnrollments: enrollments.length,
-        recentUsers: sortedUsers.slice(0, 5),
-        recentCourses: sortedCourses.slice(0, 5),
-      });
-
-      setLoading(false);
-    } catch (error: any) {
-      setError(error?.message || "Cannot connect to backend server");
-      setLoading(false);
-    }
+    return {
+      totalUsers: allUsers.length,
+      totalTeachers: teachers.length,
+      totalStudents: students.length,
+      totalCourses: courses.length,
+      totalEnrollments: enrollments.length,
+      recentUsers: sortedUsers.slice(0, 5),
+      recentCourses: sortedCourses.slice(0, 5),
+    };
   };
 
-  useEffect(() => {
-    fetchDashboardData();
-  }, []);
+  const stats = calculateStats();
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await fetchDashboardData();
-    setRefreshing(false);
+    // Just refresh the component, data is already in state
+    setTimeout(() => setRefreshing(false), 500);
   };
 
   const formatDate = (timestamp: number) => {
@@ -104,90 +74,6 @@ export default function AdminDashboardScreen() {
       year: "numeric",
     });
   };
-
-  if (loading) {
-    return (
-      <View className="flex-1 items-center justify-center bg-gray-50">
-        <Ionicons name="sync" size={48} color="#7C3AED" />
-        <Text className="text-gray-600 mt-4">Loading dashboard...</Text>
-      </View>
-    );
-  }
-
-  if (error) {
-    return (
-      <View className="flex-1 bg-gray-50" style={{ paddingTop: insets.top }}>
-        <View className="bg-purple-600 px-6 py-6">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-white text-3xl font-bold">Admin Dashboard</Text>
-            <Pressable onPress={logout}>
-              <View className="bg-white/20 p-3 rounded-full">
-                <Ionicons name="log-out-outline" size={24} color="white" />
-              </View>
-            </Pressable>
-          </View>
-        </View>
-
-        <View className="flex-1 items-center justify-center px-6">
-          <View className="bg-red-50 p-6 rounded-2xl border-2 border-red-200 w-full">
-            <View className="items-center">
-              <Ionicons name="alert-circle" size={64} color="#DC2626" />
-              <Text className="text-red-900 text-xl font-bold mt-4 text-center">
-                Backend Server Not Connected
-              </Text>
-              <Text className="text-red-700 text-center mt-3 leading-6">
-                Cannot connect to your backend server at 192.168.1.205:3000
-              </Text>
-            </View>
-
-            <View className="mt-6 bg-white p-4 rounded-xl">
-              <Text className="text-gray-900 font-bold mb-3">Quick Checklist:</Text>
-              <View className="space-y-2">
-                <View className="flex-row items-start">
-                  <Text className="text-purple-600 mr-2">•</Text>
-                  <Text className="text-gray-700 flex-1">
-                    Is your backend server running on your Windows laptop?
-                  </Text>
-                </View>
-                <View className="flex-row items-start">
-                  <Text className="text-purple-600 mr-2">•</Text>
-                  <Text className="text-gray-700 flex-1">
-                    Open PowerShell and run: node server.js
-                  </Text>
-                </View>
-                <View className="flex-row items-start">
-                  <Text className="text-purple-600 mr-2">•</Text>
-                  <Text className="text-gray-700 flex-1">
-                    Are your phone and laptop on the same WiFi network?
-                  </Text>
-                </View>
-                <View className="flex-row items-start">
-                  <Text className="text-purple-600 mr-2">•</Text>
-                  <Text className="text-gray-700 flex-1">
-                    Is Windows Firewall allowing port 3000?
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            <Pressable
-              onPress={() => {
-                setLoading(true);
-                setError(null);
-                fetchDashboardData();
-              }}
-              className="mt-6"
-            >
-              <View className="bg-purple-600 py-4 px-6 rounded-xl flex-row items-center justify-center">
-                <Ionicons name="refresh" size={20} color="white" />
-                <Text className="text-white font-bold ml-2">Try Again</Text>
-              </View>
-            </Pressable>
-          </View>
-        </View>
-      </View>
-    );
-  }
 
   return (
     <View className="flex-1 bg-gray-50" style={{ paddingTop: Platform.OS === "web" ? 0 : insets.top }}>
@@ -311,19 +197,14 @@ export default function AdminDashboardScreen() {
                         {user.role === "teacher" ? "Teacher" : "Student"}
                       </Text>
                     </View>
-                    {user.teacher_code && (
+                    {user.teacherCode && (
                       <View className="ml-2 px-2 py-1 rounded bg-gray-100">
                         <Text className="text-xs font-semibold text-gray-700">
-                          Code: {user.teacher_code}
+                          Code: {user.teacherCode}
                         </Text>
                       </View>
                     )}
                   </View>
-                </View>
-                <View className="items-end">
-                  <Text className="text-gray-400 text-xs">
-                    {formatDate(user.created_at)}
-                  </Text>
                 </View>
               </View>
             </View>
@@ -354,7 +235,7 @@ export default function AdminDashboardScreen() {
                 <View className="flex-row items-center">
                   <Ionicons name="person" size={14} color="#7C3AED" />
                   <Text className="text-purple-600 text-xs font-semibold ml-1">
-                    {course.teacher_name}
+                    {course.teacherName}
                   </Text>
                 </View>
                 <View className="flex-row items-center">
@@ -364,10 +245,10 @@ export default function AdminDashboardScreen() {
                   </Text>
                 </View>
               </View>
-              {course.course_code && (
+              {course.courseCode && (
                 <View className="mt-2 px-2 py-1 rounded bg-green-100 self-start">
                   <Text className="text-xs font-semibold text-green-700">
-                    Code: {course.course_code}
+                    Code: {course.courseCode}
                   </Text>
                 </View>
               )}
