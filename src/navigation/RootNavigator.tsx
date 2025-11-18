@@ -23,28 +23,43 @@ import AdminPaymentSettingsScreen from "../screens/admin/AdminPaymentSettingsScr
 import { useAppStore } from "../state/appStore";
 
 // Conditionally import VideoCallScreen only on iOS/Android
-// Temporarily disabled to fix WebRTC initialization error
 let VideoCallScreen: any;
-const WebPlaceholder = () => (
-  <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#1F2937" }}>
-    <Ionicons name="videocam-off" size={64} color="#9CA3AF" />
-    <Text style={{ color: "#E5E7EB", fontSize: 18, fontWeight: "600", marginTop: 16 }}>
-      Video Calling Temporarily Unavailable
-    </Text>
-    <Text style={{ color: "#9CA3AF", fontSize: 14, marginTop: 8, textAlign: "center", paddingHorizontal: 40 }}>
-      WebRTC video calling is being configured. Use meeting links for now.
-    </Text>
-  </View>
-);
-WebPlaceholder.displayName = "VideoCallPlaceholder";
-VideoCallScreen = WebPlaceholder;
-
-// Uncomment when WebRTC is properly configured:
-// if (Platform.OS !== "web") {
-//   VideoCallScreen = require("../screens/teacher/VideoCallScreen").default;
-// } else {
-//   VideoCallScreen = WebPlaceholder;
-// }
+if (Platform.OS !== "web") {
+  try {
+    VideoCallScreen = require("../screens/teacher/VideoCallScreen").default;
+  } catch (error) {
+    console.warn("VideoCallScreen not available:", error);
+    // Fallback placeholder
+    const WebPlaceholder = () => (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#1F2937" }}>
+        <Ionicons name="videocam-off" size={64} color="#9CA3AF" />
+        <Text style={{ color: "#E5E7EB", fontSize: 18, fontWeight: "600", marginTop: 16 }}>
+          Video Calling Not Available
+        </Text>
+        <Text style={{ color: "#9CA3AF", fontSize: 14, marginTop: 8, textAlign: "center", paddingHorizontal: 40 }}>
+          WebRTC video calling could not be loaded.
+        </Text>
+      </View>
+    );
+    WebPlaceholder.displayName = "VideoCallPlaceholder";
+    VideoCallScreen = WebPlaceholder;
+  }
+} else {
+  // Web placeholder
+  const WebPlaceholder = () => (
+    <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#1F2937" }}>
+      <Ionicons name="videocam-off" size={64} color="#9CA3AF" />
+      <Text style={{ color: "#E5E7EB", fontSize: 18, fontWeight: "600", marginTop: 16 }}>
+        Video Calling Not Supported on Web
+      </Text>
+      <Text style={{ color: "#9CA3AF", fontSize: 14, marginTop: 8, textAlign: "center", paddingHorizontal: 40 }}>
+        Please use the mobile app for video calling.
+      </Text>
+    </View>
+  );
+  WebPlaceholder.displayName = "VideoCallWebPlaceholder";
+  VideoCallScreen = WebPlaceholder;
+}
 
 export type RootStackParamList = {
   Onboarding: { teacherCode?: string; courseId?: string } | undefined;
