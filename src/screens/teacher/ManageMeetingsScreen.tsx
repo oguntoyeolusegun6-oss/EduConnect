@@ -32,6 +32,7 @@ export default function ManageMeetingsScreen() {
 
   const [showAddForm, setShowAddForm] = useState(false);
   const [title, setTitle] = useState("");
+  const [externalMeetingUrl, setExternalMeetingUrl] = useState("");
   const [recordingUrl, setRecordingUrl] = useState("");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedMeetingId, setSelectedMeetingId] = useState<string | null>(null);
@@ -50,19 +51,40 @@ export default function ManageMeetingsScreen() {
       id: `meeting_${Date.now()}`,
       courseId,
       title,
-      meetingUrl: `embedded_${Date.now()}`, // Internal identifier for embedded meetings
+      meetingUrl: externalMeetingUrl || `embedded_${Date.now()}`, // Use external URL if provided, otherwise use internal
       recordingUrl: recordingUrl || undefined,
       scheduledDate: Date.now(),
     };
 
     addMeeting(newMeeting);
     setTitle("");
+    setExternalMeetingUrl("");
     setRecordingUrl("");
     setShowAddForm(false);
   };
 
-  const handleStartMeeting = (meetingId: string) => {
-    navigation.navigate("VideoCall", { meetingId, isHost: true });
+  const handleStartMeeting = (meeting: MeetingSession) => {
+    // If external URL is provided, open it; otherwise use built-in video call
+    if (meeting.meetingUrl && !meeting.meetingUrl.startsWith("embedded_")) {
+      // External meeting link - you could open in browser or webview
+      Alert.alert(
+        "External Meeting",
+        "This meeting uses an external link. Would you like to open it?",
+        [
+          { text: "Cancel", style: "cancel" },
+          { text: "Open Link", onPress: () => {
+            // In production, use Linking.openURL(meeting.meetingUrl)
+            Alert.alert("Open External Link", meeting.meetingUrl);
+          }},
+          { text: "Use Built-in Video", onPress: () => {
+            navigation.navigate("VideoCall", { meetingId: meeting.id, isHost: true });
+          }}
+        ]
+      );
+    } else {
+      // Use built-in video call
+      navigation.navigate("VideoCall", { meetingId: meeting.id, isHost: true });
+    }
   };
 
   const handleDelete = (meetingId: string) => {
@@ -114,21 +136,45 @@ export default function ManageMeetingsScreen() {
             <View className="bg-white p-5 rounded-2xl mb-6 shadow-sm">
               <Text className="text-gray-900 text-lg font-bold mb-4">New Meeting Session</Text>
 
-              <View className="bg-gray-100 rounded-xl p-3 mb-3">
+              {/* Title Input */}
+              <Text className="text-gray-700 text-sm font-semibold mb-2">Meeting Title</Text>
+              <View className="bg-gray-100 rounded-xl p-3 mb-4">
                 <TextInput
-                  placeholder="Session Title (e.g., Week 1 - Introduction)"
+                  placeholder="e.g., Week 1 - Introduction"
                   value={title}
                   onChangeText={setTitle}
                   className="text-gray-900"
                 />
               </View>
 
+              {/* External Meeting URL (Optional) */}
+              <Text className="text-gray-700 text-sm font-semibold mb-2">
+                External Meeting Link (Optional)
+              </Text>
+              <View className="bg-gray-100 rounded-xl p-3 mb-3">
+                <TextInput
+                  placeholder="https://zoom.us/j/... or https://meet.google.com/..."
+                  value={externalMeetingUrl}
+                  onChangeText={setExternalMeetingUrl}
+                  autoCapitalize="none"
+                  keyboardType="url"
+                  className="text-gray-900"
+                />
+              </View>
+
               <View className="bg-blue-50 p-3 rounded-xl mb-4">
-                <View className="flex-row items-center">
+                <View className="flex-row items-start">
                   <Ionicons name="information-circle" size={20} color="#3B82F6" />
-                  <Text className="text-blue-600 text-xs ml-2 flex-1">
-                    Meetings use built-in video calling - no external links needed!
-                  </Text>
+                  <View className="flex-1 ml-2">
+                    <Text className="text-blue-900 text-xs font-semibold mb-1">
+                      Meeting Options:
+                    </Text>
+                    <Text className="text-blue-600 text-xs">
+                      • Leave blank to use built-in video calling{"\n"}
+                      • Add external link (Zoom, Google Meet) as backup{"\n"}
+                      • Students can join via app or external link
+                    </Text>
+                  </View>
                 </View>
               </View>
 
@@ -150,7 +196,10 @@ export default function ManageMeetingsScreen() {
               </Text>
             </View>
           ) : (
-            courseMeetings.map((meeting) => (
+            courseMeetings.map((meeting) => {
+              const isExternalLink = meeting.meetingUrl && !meeting.meetingUrl.startsWith("embedded_");
+
+              return (
               <View key={meeting.id} className="bg-white p-5 rounded-2xl mb-3 shadow-sm">
                 <View className="flex-row items-start justify-between mb-3">
                   <View className="flex-1 mr-3">
@@ -158,6 +207,14 @@ export default function ManageMeetingsScreen() {
                     <Text className="text-gray-400 text-xs mt-1">
                       Created {new Date(meeting.scheduledDate || 0).toLocaleDateString()}
                     </Text>
+                    {isExternalLink && (
+                      <View className="mt-2 flex-row items-center">
+                        <Ionicons name="link-outline" size={14} color="#6B7280" />
+                        <Text className="text-gray-500 text-xs ml-1" numberOfLines={1}>
+                          External link available
+                        </Text>
+                      </View>
+                    )}
                   </View>
                   <Pressable onPress={() => handleDelete(meeting.id)}>
                     <Ionicons name="trash" size={24} color="#EF4444" />
@@ -165,10 +222,12 @@ export default function ManageMeetingsScreen() {
                 </View>
 
                 {/* Start Meeting Button */}
-                <Pressable onPress={() => handleStartMeeting(meeting.id)}>
+                <Pressable onPress={() => handleStartMeeting(meeting)}>
                   <View className="bg-green-600 p-4 rounded-xl mb-2 flex-row items-center justify-center">
                     <Ionicons name="videocam" size={24} color="white" />
-                    <Text className="text-white text-base font-bold ml-2">Start Meeting</Text>
+                    <Text className="text-white text-base font-bold ml-2">
+                      {isExternalLink ? "Join Meeting" : "Start Meeting"}
+                    </Text>
                   </View>
                 </Pressable>
 
@@ -192,7 +251,8 @@ export default function ManageMeetingsScreen() {
                   </Pressable>
                 )}
               </View>
-            ))
+              );
+            })
           )}
         </View>
       </ScrollView>
