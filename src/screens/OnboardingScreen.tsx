@@ -154,18 +154,6 @@ export default function OnboardingScreen() {
         }, 500);
       }
     } else {
-      // Check if admin access code (special code for app owner)
-      if (email.toLowerCase() === "admin@educonnect.com" || teacherCode === "ADMIN") {
-        // Create admin account
-        setUser({
-          id: `user_${Date.now()}`,
-          name,
-          email,
-          role: "admin",
-        });
-        return;
-      }
-
       // Create teacher with unique code
       const newTeacherCode = generateTeacherCode();
       setUser({
@@ -203,21 +191,6 @@ export default function OnboardingScreen() {
                 <Ionicons name="school" size={Platform.OS === "web" ? 80 : 64} color="white" />
                 <Text className="text-white text-4xl md:text-6xl font-bold mt-4">EduConnect</Text>
                 <Text className="text-white/80 text-lg md:text-2xl mt-2">Learn, Teach, Connect</Text>
-
-                {/* Admin Login Button */}
-                <Pressable
-                  onPress={() => navigation.navigate("AdminLogin" as any)}
-                  className="mt-4 md:mt-6"
-                >
-                  <View className="bg-white/10 px-4 py-2 md:px-6 md:py-3 rounded-full border border-white/30">
-                    <View className="flex-row items-center">
-                      <Ionicons name="shield-checkmark" size={Platform.OS === "web" ? 20 : 16} color="white" />
-                      <Text className="text-white text-sm md:text-base font-semibold ml-2">
-                        Admin Access
-                      </Text>
-                    </View>
-                  </View>
-                </Pressable>
               </View>
 
             {/* Role Selection */}
