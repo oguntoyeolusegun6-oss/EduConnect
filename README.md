@@ -21,6 +21,15 @@ A complete learning management system (LMS) built with React Native and Expo tha
 - Teachers can share via copy, native share, or link
 - Complete isolation between different teacher classes
 
+### 🎥 Embedded Video Meetings (NEW!)
+- **Built-in Video Calling**: WebRTC-powered video meetings directly in the app
+- **No External Links**: Teachers don't need Zoom, Google Meet, or other third-party platforms
+- **Host Controls**: Teachers can start meetings, toggle audio/video, switch cameras
+- **Recording Support**: Add recording URLs after meetings for students to review
+- **Real-time Communication**: High-quality video and audio streaming
+- **Multi-participant**: Support for teacher-to-student video sessions
+- **Meeting Management**: Schedule, start, and manage all meetings from the app
+
 ### 👥 Student Management
 - **View Enrolled Students**: See complete list of students enrolled in each course
 - **Student Information**: Access student names and emails
@@ -46,7 +55,7 @@ A complete learning management system (LMS) built with React Native and Expo tha
 - **File Library**: Reusable file library - upload once, use in multiple courses
 - **Materials Management**: Add materials from library or create new links
 - **Access Control**: Toggle visibility of materials for students
-- **Live Sessions**: Add meeting links for live classes (Zoom, Google Meet, etc.)
+- **Embedded Video Meetings**: Built-in video calling with WebRTC - no external links needed
 - **Recording Storage**: Share session recordings with enrolled students
 - **Student Tracking**: View enrollment numbers and manage course access
 
@@ -57,7 +66,7 @@ A complete learning management system (LMS) built with React Native and Expo tha
 - **Enrollment System**: Enroll in courses with payment processing
 - **Access Materials**: View all shared course materials, files, and resources
 - **Download Files**: Access uploaded documents, PDFs, videos, and more
-- **Join Live Sessions**: One-click access to meeting links
+- **Join Live Video Sessions**: Embedded video calling to join teacher-hosted meetings
 - **Watch Recordings**: Access all past session recordings
 - **My Courses**: Track all enrolled courses in one place
 
@@ -144,6 +153,8 @@ Server should run on: `http://192.168.1.205:3000`
 - **State Management**: Zustand with AsyncStorage persistence
 - **Styling**: NativeWind (TailwindCSS for React Native) with responsive breakpoints
 - **Web Runtime**: react-native-web for cross-platform compatibility
+- **Video Calling**: react-native-webrtc with WebRTC for embedded meetings
+- **Signaling**: socket.io-client for real-time communication
 - **Icons**: Expo Vector Icons (Ionicons)
 - **TypeScript**: Fully typed codebase
 - **Backend**: Node.js + Express REST API
@@ -162,7 +173,8 @@ src/
 │   │   ├── CreateCourseScreen.tsx     # Course creation form
 │   │   ├── CourseDetailScreen.tsx     # Course overview
 │   │   ├── ManageMaterialsScreen.tsx  # Materials management
-│   │   └── ManageMeetingsScreen.tsx   # Meeting links management
+│   │   ├── ManageMeetingsScreen.tsx   # Meeting management with embedded calls
+│   │   └── VideoCallScreen.tsx        # Embedded video calling interface
 │   ├── student/
 │   │   ├── BrowseCoursesScreen.tsx    # Course discovery
 │   │   ├── StudentCoursesScreen.tsx   # Enrolled courses
@@ -180,7 +192,8 @@ src/
 ├── config/
 │   └── api.ts                         # Axios configuration & backend URL
 └── services/
-    └── database-service.ts            # API service layer
+    ├── database-service.ts            # API service layer
+    └── webrtc-service.ts              # WebRTC video calling service
 
 backend/
 ├── server.js                          # Express server

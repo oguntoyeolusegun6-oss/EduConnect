@@ -11,6 +11,7 @@ import CourseDetailScreen from "../screens/teacher/CourseDetailScreen";
 import ManageMaterialsScreen from "../screens/teacher/ManageMaterialsScreen";
 import ManageMeetingsScreen from "../screens/teacher/ManageMeetingsScreen";
 import FileLibraryScreen from "../screens/teacher/FileLibraryScreen";
+import VideoCallScreen from "../screens/teacher/VideoCallScreen";
 import StudentCoursesScreen from "../screens/student/StudentCoursesScreen";
 import BrowseCoursesScreen from "../screens/student/BrowseCoursesScreen";
 import StudentCourseDetailScreen from "../screens/student/StudentCourseDetailScreen";
@@ -32,6 +33,7 @@ export type RootStackParamList = {
   FileLibrary: undefined;
   StudentCourseDetail: { courseId: string };
   Enrollment: { courseId: string };
+  VideoCall: { meetingId: string; isHost: boolean };
 };
 
 export type TeacherTabParamList = {
@@ -158,6 +160,11 @@ export default function RootNavigator() {
             component={ManageMeetingsScreen}
             options={{ headerShown: true, title: "Meetings" }}
           />
+          <Stack.Screen
+            name="VideoCall"
+            component={VideoCallScreen}
+            options={{ headerShown: false, presentation: "fullScreenModal" }}
+          />
         </>
       ) : (
         <>
@@ -171,6 +178,11 @@ export default function RootNavigator() {
             name="Enrollment"
             component={EnrollmentScreen}
             options={{ presentation: "modal", headerShown: true, title: "Enroll" }}
+          />
+          <Stack.Screen
+            name="VideoCall"
+            component={VideoCallScreen}
+            options={{ headerShown: false, presentation: "fullScreenModal" }}
           />
         </>
       )}
